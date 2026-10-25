@@ -13,6 +13,7 @@ var port = fixture.GetProperty("port").GetInt32();
 var results = new List<string>();
 void Assert(bool value, string description) { if (!value) throw new Exception(description); }
 async Task Check(string name, Func<Task> test) { Console.WriteLine("RUN " + name); try { await test().WaitAsync(TimeSpan.FromSeconds(45)); } catch (Exception e) { Console.WriteLine(e); throw; } results.Add("PASS " + name); Console.WriteLine(results[^1]); }
+if (args.Contains("--features-only")) { await FeatureChecks.RunAsync(Check, Assert, root); await File.WriteAllLinesAsync(Path.Combine(root, "results.txt"), results); Console.WriteLine($"{results.Count} feature checks passed."); return; }
 Computer Device() => new() { Name = "Fixture", Host = "127.0.0.1", SshPort = port, Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", Broadcast = "255.255.255.255" };
 LoginCredentials Login(string user = "fixture-user", string password = "fixture-password") => new(user, password, false, false);
 var store = new DataStore(Path.Combine(root, "storage"));

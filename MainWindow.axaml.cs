@@ -282,8 +282,10 @@ public partial class MainWindow : Window
         if (args.Contains("--preview-dark")) Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
         if (args.Contains("--preview-small")) { Width = 640; Height = 480; }
         if (args.Contains("--preview-minimum")) { Width = 420; Height = 360; }
+        if (args.Contains("--preview-wide")) { Width = 1800; Height = 900; }
         computers.Add(new Computer { Name = "Home server · Debian", Host = "192.168.1.250", Mac = "18:60:24:24:2D:87", System = "Debian", IconId = "server", Availability = Reachability.Available, SshAvailable = true });
         computers.Add(new Computer { Name = "Workstation", Host = "192.168.1.42", Mac = "AA:BB:CC:DD:EE:FE", System = "Windows" });
+        if (args.Contains("--preview-grid")) for (var i = 3; i <= 10; i++) computers.Add(new Computer { Name = $"LAN device {i}", Host = $"192.168.1.{i + 40}", Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", IconId = i % 2 == 0 ? "nas" : "laptop" });
         Refresh(); AddButton.IsEnabled = true; BannerText.Text = L.T("sterowanie_w_sieci_lan_wake_on_lan_oraz_bezpieczne_polaczenia_ss");
         if (Environment.GetCommandLineArgs().Contains("--preview-editor"))
             Opened += (_, _) => DispatcherTimer.RunOnce(() => { var editor = new ComputerEditor(); if (args.Contains("--preview-small")) { editor.Width = 380; editor.Height = 400; } editor.Show(this); DispatcherTimer.RunOnce(() => Preview(editor, editor.FindControl<ScrollViewer>("EditorScroll")!, "preview-editor.png", () => { editor.Close(); Close(); }), TimeSpan.FromSeconds(1)); }, TimeSpan.FromMilliseconds(500));
@@ -291,6 +293,11 @@ public partial class MainWindow : Window
     }
     private static void Preview(Window window, ScrollViewer scroll, string path, Action close)
     {
+        if (window is MainWindow main && Environment.GetCommandLineArgs().Contains("--preview-grid"))
+        {
+            scroll.Offset = new Avalonia.Vector(0, main.DeviceList.Bounds.Y);
+            DispatcherTimer.RunOnce(() => { Capture(window, path); close(); }, TimeSpan.FromMilliseconds(250)); return;
+        }
         if (Environment.GetCommandLineArgs().Contains("--preview-scrolling")) { scroll.Offset = new Avalonia.Vector(0, 180); DispatcherTimer.RunOnce(() => { Capture(window, path.Replace(".png", "-scrolling.png")); close(); }, TimeSpan.FromMilliseconds(120)); }
         else { Capture(window, path); close(); }
     }

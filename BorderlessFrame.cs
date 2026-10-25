@@ -85,20 +85,35 @@ internal static class BorderlessFrame
             window.AddHandler(InputElement.PointerMovedEvent, Moved, RoutingStrategies.Tunnel);
             window.AddHandler(InputElement.PointerReleasedEvent, Released, RoutingStrategies.Tunnel);
             window.PointerCaptureLost += (_, _) => pointer = null;
-            window.Opened += (_, _) => { Fit(); AddResizeGrip(); window.Screens.Changed += ScreensChanged; };
+            window.Opened += (_, _) => { Fit(); AddWindowChrome(); window.Screens.Changed += ScreensChanged; };
             window.Closed += (_, _) => window.Screens.Changed -= ScreensChanged;
             window.ScalingChanged += (_, _) => Fit();
         }
         private void Fit() => FitToWorkArea(window, minimum, maximum);
         private void ScreensChanged(object? sender, EventArgs e) => Fit();
-        private void AddResizeGrip()
+        private void AddWindowChrome()
         {
-            if (!window.CanResize || window.Content is not Control content) return;
+            if (window.Content is not Control content) return;
+            window.TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
+            window.Background = Brushes.Transparent;
             window.Content = null;
             var layout = new Grid(); layout.Children.Add(content);
             var grip = new Border { Width = 28, Height = 28, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, Background = Brushes.Transparent, IsHitTestVisible = false,
                 Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M10,22 L22,10 M16,22 L22,16"), Stroke = Brush.Parse("#73958E"), StrokeThickness = 1.4 } };
-            layout.Children.Add(grip); window.Content = layout;
+            if (window.CanResize) layout.Children.Add(grip);
+            var frame = new Border { Name = "WindowFrame", BorderThickness = new Thickness(1), Child = layout };
+            frame.Bind(Border.BackgroundProperty, frame.GetResourceObservable("WindowBrush"));
+            frame.Bind(Border.BorderBrushProperty, frame.GetResourceObservable("AccentBrush"));
+            void UpdateCorners()
+            {
+                var radius = window.WindowState == WindowState.Maximized ? 0 : 14;
+                frame.CornerRadius = new CornerRadius(radius);
+                layout.Clip = new RectangleGeometry { Rect = new Rect(layout.Bounds.Size), RadiusX = Math.Max(0, radius - 1), RadiusY = Math.Max(0, radius - 1) };
+                grip.IsVisible = window.WindowState == WindowState.Normal;
+            }
+            layout.SizeChanged += (_, _) => UpdateCorners();
+            window.PropertyChanged += (_, e) => { if (e.Property == Window.WindowStateProperty) UpdateCorners(); };
+            window.Content = frame; UpdateCorners();
         }
         private bool Allowed(PointerPressedEventArgs e) => e.Pointer.IsPrimary && (e.Pointer.Type != PointerType.Mouse || e.GetCurrentPoint(window).Properties.IsLeftButtonPressed);
         public void BeginMove(PointerPressedEventArgs e)

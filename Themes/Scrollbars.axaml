@@ -1,0 +1,25 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Styles.Resources>
+  <ControlTheme x:Key="SlimThumb" TargetType="Thumb">
+   <Setter Property="Template"><ControlTemplate><Border x:Name="Pill" Width="4" CornerRadius="3" Background="{DynamicResource MutedBrush}" Opacity="0.55" HorizontalAlignment="Center"/></ControlTemplate></Setter>
+   <Style Selector="^:pointerover /template/ Border#Pill"><Setter Property="Width" Value="6"/><Setter Property="Background" Value="{DynamicResource AccentTextBrush}"/><Setter Property="Opacity" Value="0.85"/></Style>
+   <Style Selector="^:pressed /template/ Border#Pill"><Setter Property="Width" Value="6"/><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Opacity" Value="1"/></Style>
+  </ControlTheme>
+  <ControlTheme x:Key="SlimPage" TargetType="RepeatButton">
+   <Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/>
+   <Setter Property="Template"><ControlTemplate><Border Background="Transparent"/></ControlTemplate></Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="SlimScrollBar" TargetType="ScrollBar">
+   <Setter Property="Width" Value="14"/><Setter Property="MinWidth" Value="14"/><Setter Property="MinHeight" Value="0"/>
+   <Setter Property="Template"><ControlTemplate>
+    <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}" Orientation="Vertical" IsDirectionReversed="True">
+     <Track.DecreaseButton><RepeatButton Name="PART_PageUpButton" Theme="{StaticResource SlimPage}" Focusable="False"/></Track.DecreaseButton>
+     <Track.IncreaseButton><RepeatButton Name="PART_PageDownButton" Theme="{StaticResource SlimPage}" Focusable="False"/></Track.IncreaseButton>
+     <Thumb Name="PART_Thumb" Theme="{StaticResource SlimThumb}" MinHeight="32"/>
+    </Track>
+   </ControlTemplate></Setter>
+  </ControlTheme>
+ </Styles.Resources>
+ <Style Selector="ScrollViewer.quiet /template/ ScrollBar:vertical"><Setter Property="Theme" Value="{StaticResource SlimScrollBar}"/></Style>
+ <Style Selector="ScrollViewer.quiet /template/ ScrollBar"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.16"/></Transitions></Setter></Style>
+</Styles>

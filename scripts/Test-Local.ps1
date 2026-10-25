@@ -1,4 +1,4 @@
-param([string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) '.venv\Scripts\python.exe'), [switch]$SkipSigning)
+param([string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) '.venv\Scripts\python.exe'), [switch]$SkipSigning, [switch]$FeaturesOnly)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path -LiteralPath $Python)) { throw 'Create .venv with Python and install Tests/requirements.txt, or pass -Python.' }
@@ -20,7 +20,8 @@ try {
         $fixtureProcess.Refresh(); if ($fixtureProcess.HasExited) { break }; Start-Sleep -Milliseconds 100
     }
     if (-not (Test-Path -LiteralPath $readyFile)) { throw 'Serwer testowy nie wystartował. Sprawdź instalację paramiko w wybranym Pythonie.' }
-    & dotnet (Join-Path $projectRoot 'Tests\bin\Debug\net10.0\Wakebyte.Checks.dll') $runDirectory
+    if ($FeaturesOnly) { & dotnet (Join-Path $projectRoot 'Tests\bin\Debug\net10.0\Wakebyte.Checks.dll') $runDirectory --features-only }
+    else { & dotnet (Join-Path $projectRoot 'Tests\bin\Debug\net10.0\Wakebyte.Checks.dll') $runDirectory }
     if ($LASTEXITCODE -ne 0) { throw "Testy nie powiodły się. Raport: $runDirectory" }
     Write-Host "Raport: $runDirectory"
 } finally {

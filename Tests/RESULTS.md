@@ -1,12 +1,14 @@
 # Wyniki weryfikacji — 25.10.2026
 
-Windows x64, .NET 10, Avalonia 12.1.4, Debug framework-dependent: 46 sprawdzeń zaliczonych, kompilacja bez ostrzeżeń i błędów.
+Windows x64, .NET 10, Avalonia 12.1.4, Debug framework-dependent: 50 sprawdzeń zaliczonych, kompilacja bez ostrzeżeń i błędów.
 
 - Wake-on-LAN: struktura magic packet i rzeczywisty odbiór datagramu UDP.
 - Zapis: konfiguracja, kopie zapasowe, odzyskiwanie, zachowanie uszkodzonego oryginału i blokowanie niebezpiecznego zapisu.
 - SSH: hasło, szyfrowany klucz, zaufanie do hosta przed uwierzytelnianiem, zmiana klucza, sudo stdin, własne komendy, błędy uprawnień/kod 127, rozłączenie, anulowanie i timeout.
 - Windows Credential Manager: zapis, odczyt, usunięcie i izolacja zmienionego kontekstu hosta.
 - UI: dodawanie, edycja, ikony, trwały zapis, anulowanie, test SSH i potwierdzanie hosta, ukrywanie przewijania.
+- Siatka urządzeń: elastyczna szerokość, 4 i 5 kolumn na szerokim obszarze, zawijanie wierszy bez nakładania, status w prawym górnym rogu i przejście pod dane na wąskim kafelku.
+- Okna i przewijanie: wspólna zielona ramka, zaokrąglone rogi z rzeczywistym klipowaniem, prostokątne okno po maksymalizacji oraz cienki pasek bez strzałek z działającym przeciąganiem uchwytu.
 - Dotyk: przesuwanie własnej belki, zmiana rozmiaru narożnikiem, większe strefy dotyku/pióra i ograniczenia rozmiaru.
 - Mały ekran: okna główne 1280×740, 853×500, 640×480 i 420×360 jednostek logicznych; widoczna belka i akcje. Małe okna edycji, ustawień i informacji mają przewijaną zawartość oraz dostępne przyciski.
 - Motyw i język: trwały zapis, Ciemny/Jasny/System, przełączanie istniejących kontrolek PL/EN, wykrywanie dodanego języka, fallback i uszkodzone pliki.

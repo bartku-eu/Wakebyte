@@ -65,6 +65,54 @@ internal static class FeatureChecks
             return Task.CompletedTask;
         });
         await using var session = HeadlessUnitTestSession.StartNew(typeof(UiTestApp));
+        await check("Device grid shrinks tiles, wraps rows and retains consistent row heights", () => session.Dispatch(() =>
+        {
+            var panel = new DeviceGridPanel();
+            for (var i = 0; i < 11; i++) panel.Children.Add(new Border { Height = 150 + i % 3 * 20, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top });
+            foreach (var width in new[] { 2200d, 1800, 1450, 1100, 800, 690, 320 })
+            {
+                panel.Measure(new Size(width, double.PositiveInfinity)); panel.Arrange(new Rect(0, 0, width, panel.DesiredSize.Height));
+                var columns = DeviceGridPanel.Columns(width);
+                assert(columns >= 1 && panel.Children.All(x => x.Bounds.Right <= width + 1), $"grid horizontal overflow at {width}: {panel.Children.Max(x => x.Bounds.Right)}");
+                assert(panel.Children[0].Bounds.Width <= 2 * DeviceGridPanel.MinimumCardWidth + DeviceGridPanel.Gap, "tile stretched instead of adding columns");
+                if (columns > 1) assert(panel.Children[1].Bounds.Y == 0 && panel.Children[1].Bounds.X > 0, "devices not alongside");
+                assert(panel.Children[columns].Bounds.Y >= panel.Children.Take(columns).Max(x => x.Bounds.Bottom) + DeviceGridPanel.Gap, "rows overlap");
+            }
+            assert(DeviceGridPanel.Columns(1800) == 5 && DeviceGridPanel.Columns(1450) == 4, "large display column count");
+            return true;
+        }, CancellationToken.None));
+        await check("Device status stays top right until card becomes narrow", () => session.Dispatch(() =>
+        {
+            var layout = new DeviceCardLayout(); layout.Children.Add(new Border { Height = 60 });
+            var status = new WrapPanel { Children = { new Border { Width = 125, Height = 28 }, new TextBlock { Text = "SSH: no response" } } }; layout.Children.Add(status);
+            var actions = new WrapPanel { Children = { new Button { Content = "Wake" } } }; Grid.SetRow(actions, 2); Grid.SetColumnSpan(actions, 2); layout.Children.Add(actions);
+            foreach (var width in new[] { 420d, 280d, 480d })
+            {
+                layout.Measure(new Size(width, double.PositiveInfinity)); layout.Arrange(new Rect(0, 0, width, layout.DesiredSize.Height));
+                assert(Grid.GetRow(status) == (width < 300 ? 1 : 0), "wrong status row");
+                assert(width < 300 ? status.Bounds.Y >= layout.Children[0].Bounds.Bottom : status.Bounds.Right >= width - 1, "status position");
+            }
+            return true;
+        }, CancellationToken.None));
+        await check("Every custom window has a themed accent frame and rounded corners", () => session.Dispatch(async () =>
+        {
+            var window = new Window { Width = 500, Height = 400 }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
+            var frame = (Border)window.Content!; assert(frame.Name == "WindowFrame" && frame.BorderThickness.Left == 1 && frame.CornerRadius.TopLeft == 14, "missing rounded frame");
+            assert(frame.BorderBrush is ISolidColorBrush && ((Grid)frame.Child!).Clip is RectangleGeometry, "missing themed stroke or clipping");
+            window.WindowState = WindowState.Maximized; assert(frame.CornerRadius.TopLeft == 0, "maximized window retains cutout corners");
+            window.WindowState = WindowState.Normal; assert(frame.CornerRadius.TopLeft == 14, "restored corners absent"); window.Close(); return true;
+        }, CancellationToken.None));
+        await check("Slim scrollbar removes arrows and its thumb still scrolls", () => session.Dispatch(async () =>
+        {
+            var scroll = Dialogs.Scroll(new Border { Height = 2400 }); var window = new Window { Width = 400, Height = 300, Content = scroll }; window.Show(); await Task.Delay(40);
+            scroll.Offset = new Vector(0, 100); await Task.Delay(40);
+            var bar = scroll.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>().Single(x => x.Orientation == Avalonia.Layout.Orientation.Vertical);
+            assert(bar.Bounds.Width == 14 && !bar.GetVisualDescendants().Any(x => x.Name == "PART_LineUpButton"), "legacy scrollbar template");
+            var thumb = bar.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Thumb>().Single();
+            var position = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
+            var before = scroll.Offset.Y; window.MouseDown(position, MouseButton.Left); window.MouseMove(position + new Vector(0, 30)); window.MouseUp(position + new Vector(0, 30), MouseButton.Left); await Task.Delay(30);
+            assert(scroll.Offset.Y > before, "thumb drag no longer scrolls"); window.Close(); return true;
+        }, CancellationToken.None));
         await check("Touch moves a custom title bar and resizes its corner", () => session.Dispatch(async () =>
         {
             var window = new Window { Width = 640, Height = 480, MinWidth = 320, MinHeight = 240 };
@@ -73,7 +121,7 @@ internal static class FeatureChecks
             using (var touch = window.TouchBegin(new Point(160, 26)))
             {
                 window.TouchMove(touch, new Point(220, 66));
-                assert(window.Position == original + new PixelPoint(60, 40), "touch titlebar did not move");
+                assert(window.Position == original + new PixelPoint(60, 40), $"touch titlebar did not move: {original} -> {window.Position}");
                 window.TouchEnd(touch, new Point(160, 26));
             }
             using (var touch = window.TouchBegin(new Point(632, 472)))
