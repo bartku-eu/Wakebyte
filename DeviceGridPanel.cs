@@ -50,7 +50,7 @@ public sealed class DeviceCardLayout : Grid
     public DeviceCardLayout()
     {
         ColumnDefinitions = new ColumnDefinitions("*,Auto");
-        RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
+        RowDefinitions = new RowDefinitions("Auto,Auto,*");
     }
 
 }

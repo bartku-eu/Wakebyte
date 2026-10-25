@@ -23,3 +23,5 @@ Ograniczenia: testy dotyku są symulowane przez Avalonia Headless; sterownik Sur
 Dodatkowe regresje: powtarzane przywracanie wymiarów i pozycji po maksymalizacji, wygląd otwartych list motywu/języka, przełączanie języka trwałego dziennika (nowe i starsze wpisy, parametry komunikatów oraz odzyskiwanie przy uszkodzonych metadanych). Próba startu programu na Windows obejmuje trzy cykle maksymalizacji i przywrócenia.
 
 Filtry/liczniki: przełączanie wszystkich/dostępnych/niepotwierdzonych, zachowanie wyszukiwania, pojedyncze aktywne zaznaczenie i podświetlenie w ciemnym motywie. Geometria zawartości przycisków potwierdza wspólny środek ikony i napisu. Test klawiatury potwierdza Esc w ustawieniach i dzienniku oraz zamknięcie najpierw listy rozwijanej bez zapisu ustawień.
+
+Nagłówek kafelka: nazwa i statusy są grupą po prawej stronie ikony, bez nakładania; adres i nazwa systemu są we wspólnym panelu zawijanym.

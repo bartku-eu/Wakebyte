@@ -115,7 +115,12 @@ internal static class FeatureChecks
             assert(((ISolidColorBrush)presenter.Background!).Color != before, "dark filter has no hover highlight");
             var action = main.GetVisualDescendants().OfType<Button>().First(x => x.Classes.Contains("deviceAction") && x.Content is StackPanel);
             var summary = main.GetVisualDescendants().OfType<TextBlock>().First(x => x.Classes.Contains("connectionSummary"));
-            assert(summary.Text!.Contains(" | ") && Grid.GetRow(summary) == 1 && summary.GetVisualParent() is DeviceCardLayout, "connection status is not a plain header line");
+            var heading = summary.GetVisualParent() as StackPanel;
+            assert(summary.Text!.Contains(" | ") && heading is not null && Grid.GetColumn(heading) == 1 && heading.Children[0] is TextBlock { Classes: var titleClasses } && titleClasses.Contains("deviceName"), "name and status are not grouped to the right of the icon");
+            assert(summary.Bounds.Y >= heading!.Children[0].Bounds.Bottom, "status overlaps name");
+            var address = main.GetVisualDescendants().OfType<TextBlock>().First(x => x.Classes.Contains("deviceAddress"));
+            var system = main.GetVisualDescendants().OfType<TextBlock>().First(x => x.Classes.Contains("deviceSystem"));
+            assert(address.GetVisualParent() is WrapPanel && system.GetVisualParent() == address.GetVisualParent(), "system label is separated from address");
             var content = (StackPanel)action.Content!; var offset = content.TranslatePoint(new Point(content.Bounds.Width / 2, content.Bounds.Height / 2), action)!.Value;
             assert(Math.Abs(offset.X - action.Bounds.Width / 2) <= 1 && Math.Abs(offset.Y - action.Bounds.Height / 2) <= 1, "action content not centered");
             var icon = content.Children.OfType<Viewbox>().Single(); var text = content.Children.OfType<TextBlock>().Single();
