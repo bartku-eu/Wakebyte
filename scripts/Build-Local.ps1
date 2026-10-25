@@ -23,7 +23,7 @@ Settings and computers: %LOCALAPPDATA%\Wakebyte. This folder contains no persona
 Languages: copy Lang/EN_US.json, change code/culture/name and translate strings.
 "@ | Set-Content -LiteralPath (Join-Path $output 'START.txt') -Encoding utf8
 $smoke = Join-Path $env:TEMP "wakebyte-smoke-$stamp.png"
-$process = Start-Process -FilePath (Join-Path $output 'Wakebyte.exe') -ArgumentList @('--preview','--preview-small',('"--preview-output=' + $smoke + '"')) -WindowStyle Hidden -PassThru
+$process = Start-Process -FilePath (Join-Path $output 'Wakebyte.exe') -ArgumentList @('--preview-restore','--preview-small',('"--preview-output=' + $smoke + '"')) -WindowStyle Hidden -PassThru
 if (-not $process.WaitForExit(20000)) { $process.Kill(); throw 'Application startup timed out.' }
 $process.Refresh()
 if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $smoke)) { throw "Application startup failed: $($process.ExitCode)" }

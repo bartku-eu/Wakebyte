@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 namespace Wakebyte;
 
 internal static class BorderlessFrame
@@ -19,6 +20,11 @@ internal static class BorderlessFrame
     public static void BeginMove(Window window, PointerPressedEventArgs e)
     {
         Attach(window); Interactions.GetValue(window, w => new Interaction(w)).BeginMove(e);
+    }
+    internal static void ToggleMaximize(Window window)
+    {
+        if (!window.CanResize) return;
+        Attach(window); Interactions.GetValue(window, w => new Interaction(w)).ToggleMaximize();
     }
     internal static WindowEdge? HitTest(Size size, Point point, PointerType type)
     {
@@ -53,12 +59,15 @@ internal static class BorderlessFrame
         var maximum = requestedMaximum ?? new Size(window.MaxWidth, window.MaxHeight);
         window.MinWidth = Math.Min(minimum.Width, availableWidth);
         window.MinHeight = Math.Min(minimum.Height, availableHeight);
+        if (window.WindowState != WindowState.Normal) { window.MaxWidth = maximum.Width; window.MaxHeight = maximum.Height; return; }
         window.MaxHeight = Math.Min(maximum.Height, availableHeight);
         window.MaxWidth = Math.Min(maximum.Width, availableWidth);
         if (double.IsFinite(window.Width)) window.Width = Math.Min(window.Width, availableWidth);
         if (double.IsFinite(window.Height)) window.Height = Math.Min(window.Height, availableHeight);
-        var x = Math.Clamp(window.Position.X, area.X, Math.Max(area.X, area.Right - (int)(window.Bounds.Width * scaling)));
-        var y = Math.Clamp(window.Position.Y, area.Y, Math.Max(area.Y, area.Bottom - (int)(window.Bounds.Height * scaling)));
+        var width = double.IsFinite(window.Width) ? window.Width : window.Bounds.Width;
+        var height = double.IsFinite(window.Height) ? window.Height : window.Bounds.Height;
+        var x = Math.Clamp(window.Position.X, area.X, Math.Max(area.X, area.Right - (int)(width * scaling)));
+        var y = Math.Clamp(window.Position.Y, area.Y, Math.Max(area.Y, area.Bottom - (int)(height * scaling)));
         window.Position = new PixelPoint(x, y);
     }
     private sealed class Interaction
@@ -70,6 +79,9 @@ internal static class BorderlessFrame
         private WindowEdge? edge;
         private readonly Size minimum;
         private readonly Size maximum;
+        private Size? restoreSize;
+        private PixelPoint restorePosition;
+        private bool restoring;
         private static readonly Cursor VerticalCursor = new(StandardCursorType.SizeNorthSouth);
         private static readonly Cursor HorizontalCursor = new(StandardCursorType.SizeWestEast);
         private static readonly Cursor NorthWestCursor = new(StandardCursorType.TopLeftCorner);
@@ -88,6 +100,27 @@ internal static class BorderlessFrame
             window.Opened += (_, _) => { Fit(); AddWindowChrome(); window.Screens.Changed += ScreensChanged; };
             window.Closed += (_, _) => window.Screens.Changed -= ScreensChanged;
             window.ScalingChanged += (_, _) => Fit();
+        }
+        internal void ToggleMaximize()
+        {
+            if (restoring) return;
+            if (window.WindowState != WindowState.Maximized)
+            {
+                restoreSize = window.Bounds.Size; restorePosition = window.Position;
+                window.MaxWidth = maximum.Width; window.MaxHeight = maximum.Height;
+                window.WindowState = WindowState.Maximized;
+                return;
+            }
+            var size = restoreSize;
+            restoring = true;
+            window.WindowState = WindowState.Normal;
+            void Restore()
+            {
+                if (window.WindowState != WindowState.Normal || size is null) return;
+                window.Width = size.Value.Width; window.Height = size.Value.Height; window.Position = restorePosition;
+            }
+            Restore();
+            Dispatcher.UIThread.Post(() => { Restore(); Fit(); restoring = false; }, DispatcherPriority.Loaded);
         }
         private void Fit() => FitToWorkArea(window, minimum, maximum);
         private void ScreensChanged(object? sender, EventArgs e) => Fit();

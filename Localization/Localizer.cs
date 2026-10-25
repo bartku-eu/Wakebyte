@@ -23,6 +23,8 @@ public sealed class Localizer
     private Dictionary<string, string> fallback = [];
     private Dictionary<string, string> translations = [];
     private readonly Dictionary<string, LocalizedText> bindings = [];
+    private LogTranslationCatalog logCatalog = new();
+    public LogTranslation? CaptureLog(string text) => logCatalog.Capture(text);
     internal LocalizedText Bind(string key)
     {
         if (!bindings.TryGetValue(key, out var value)) bindings[key] = value = new LocalizedText(this, key);
@@ -43,6 +45,7 @@ public sealed class Localizer
         var directory = languageDirectory ?? DefaultDirectory;
         LoadErrors.Clear();
         var found = new List<LanguageInfo>();
+        var catalog = new LogTranslationCatalog();
         if (Directory.Exists(directory)) foreach (var file in Directory.EnumerateFiles(directory, "*.json").Order(StringComparer.OrdinalIgnoreCase))
         {
             try
@@ -50,10 +53,12 @@ public sealed class Localizer
                 var data = Read(file);
                 if (found.Any(x => x.Code.Equals(data.Code, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException("Duplicate language code.");
                 found.Add(new(data.Code, data.Culture, data.Name, file));
+                catalog.Add(data.Strings);
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException) { LoadErrors.Add(Path.GetFileName(file)); }
         }
         Languages = found;
+        logCatalog = catalog;
         fallback = found.FirstOrDefault(x => x.Code.Equals("EN_US", StringComparison.OrdinalIgnoreCase)) is {} english ? Read(english.FilePath).Strings : [];
     }
     private static LanguageFile Read(string file)

@@ -1,8 +1,9 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Wakebyte.App" RequestedThemeVariant="Default">
- <Application.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://Wakebyte/Themes/Colors.axaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Application.Resources>
+ <Application.Resources><ResourceDictionary><CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius><Thickness x:Key="ComboBoxDropdownBorderPadding">6</Thickness><Thickness x:Key="ComboBoxDropdownBorderThickness">1</Thickness><ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://Wakebyte/Themes/Colors.axaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Application.Resources>
  <Application.Styles>
   <FluentTheme />
   <StyleInclude Source="avares://Wakebyte/Themes/Scrollbars.axaml"/>
+  <StyleInclude Source="avares://Wakebyte/Themes/Selectors.axaml"/>
   <Style Selector="Window"><Setter Property="Icon" Value="avares://Wakebyte/wakebyte_logo.ico"/><Setter Property="Background" Value="{DynamicResource WindowBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif"/></Style>
   <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
   <Style Selector="ComboBox"><Setter Property="MinHeight" Value="44"/></Style>

@@ -7,6 +7,9 @@
    <SolidColorBrush x:Key="MutedBrush">#8B98A6</SolidColorBrush>
    <SolidColorBrush x:Key="BorderBrush">#2B3540</SolidColorBrush>
    <SolidColorBrush x:Key="PanelBrush">#181F27</SolidColorBrush>
+   <SolidColorBrush x:Key="ComboBoxDropDownBackground">#181F27</SolidColorBrush>
+   <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#647C78</SolidColorBrush>
+   <SolidColorBrush x:Key="SelectionBorderBrush">#647C78</SolidColorBrush>
    <SolidColorBrush x:Key="ControlBrush">#242D37</SolidColorBrush>
    <SolidColorBrush x:Key="InputBrush">#151C23</SolidColorBrush>
    <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>
@@ -29,6 +32,9 @@
    <SolidColorBrush x:Key="MutedBrush">#526976</SolidColorBrush>
    <SolidColorBrush x:Key="BorderBrush">#C7D5DC</SolidColorBrush>
    <SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush>
+   <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FFFFFF</SolidColorBrush>
+   <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#A8C6BB</SolidColorBrush>
+   <SolidColorBrush x:Key="SelectionBorderBrush">#A8C6BB</SolidColorBrush>
    <SolidColorBrush x:Key="ControlBrush">#E4EDF2</SolidColorBrush>
    <SolidColorBrush x:Key="InputBrush">#FFFFFF</SolidColorBrush>
    <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>

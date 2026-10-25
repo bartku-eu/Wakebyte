@@ -78,22 +78,68 @@ internal static class FeatureChecks
                 if (columns > 1) assert(panel.Children[1].Bounds.Y == 0 && panel.Children[1].Bounds.X > 0, "devices not alongside");
                 assert(panel.Children[columns].Bounds.Y >= panel.Children.Take(columns).Max(x => x.Bounds.Bottom) + DeviceGridPanel.Gap, "rows overlap");
             }
-            assert(DeviceGridPanel.Columns(1800) == 5 && DeviceGridPanel.Columns(1450) == 4, "large display column count");
+            assert(DeviceGridPanel.Columns(2200) == 5 && DeviceGridPanel.Columns(1800) == 4, "large display column count");
             return true;
         }, CancellationToken.None));
         await check("Device status stays top right until card becomes narrow", () => session.Dispatch(() =>
         {
             var layout = new DeviceCardLayout(); layout.Children.Add(new Border { Height = 60 });
-            var status = new WrapPanel { Children = { new Border { Width = 125, Height = 28 }, new TextBlock { Text = "SSH: no response" } } }; layout.Children.Add(status);
-            var actions = new WrapPanel { Children = { new Button { Content = "Wake" } } }; Grid.SetRow(actions, 2); Grid.SetColumnSpan(actions, 2); layout.Children.Add(actions);
+            var status = new Border { Width = 125, Height = 28 }; layout.Children.Add(status);
+            var details = new TextBlock { Text = "192.168.1.250\nMAC: AA:BB:CC:DD:EE:FF\nSSH: no response" }; Grid.SetRow(details, 1); Grid.SetColumnSpan(details, 2); layout.Children.Add(details);
+            var actions = new WrapPanel { Children = { new Button { Content = "Wake" } } }; Grid.SetRow(actions, 3); Grid.SetColumnSpan(actions, 2); layout.Children.Add(actions);
             foreach (var width in new[] { 420d, 280d, 480d })
             {
                 layout.Measure(new Size(width, double.PositiveInfinity)); layout.Arrange(new Rect(0, 0, width, layout.DesiredSize.Height));
-                assert(Grid.GetRow(status) == (width < 300 ? 1 : 0), "wrong status row");
-                assert(width < 300 ? status.Bounds.Y >= layout.Children[0].Bounds.Bottom : status.Bounds.Right >= width - 1, "status position");
+                assert(Grid.GetRow(status) == (width < 300 ? 2 : 0), "wrong status row");
+                assert(width < 300 ? status.Bounds.Y >= details.Bounds.Bottom : status.Bounds.Right >= width - 1, "status position");
             }
             return true;
         }, CancellationToken.None));
+        await check("Maximize and restore preserve normal dimensions and position repeatedly", () => session.Dispatch(async () =>
+        {
+            var window = new Window { Width = 640, Height = 480, Position = new PixelPoint(70, 80) }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
+            for (var i = 0; i < 3; i++)
+            {
+                var position = window.Position; var size = window.Bounds.Size;
+                BorderlessFrame.ToggleMaximize(window); assert(window.WindowState == WindowState.Maximized, "maximize failed");
+                window.Width = 1800; window.Height = 1000;
+                BorderlessFrame.ToggleMaximize(window); await Task.Delay(40);
+                assert(window.WindowState == WindowState.Normal && window.Bounds.Size == size && window.Position == position, $"restored {window.Bounds.Size} instead of {size}");
+            }
+            window.Close(); return true;
+        }, CancellationToken.None));
+        await check("Settings selectors and dropdown popup use rounded application styling", () => session.Dispatch(async () =>
+        {
+            var settings = new SettingsWindow(new SettingsService(Path.Combine(root, "selector-settings"))); settings.Show(); await Task.Delay(40);
+            foreach (var name in new[] { "ThemeInput", "LanguageInput" })
+            {
+                var combo = settings.FindControl<ComboBox>(name)!; assert(combo.CornerRadius.TopLeft == 12, "selector corners"); combo.IsDropDownOpen = true; await Task.Delay(40);
+                var popup = combo.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>().Single();
+                var popupBorder = popup.Child as Border;
+                assert(popupBorder is { CornerRadius.TopLeft: 12, Padding.Left: 6 }, $"popup styling: {popup.Child?.GetType().Name}, {popupBorder?.Name}, {popupBorder?.CornerRadius}, {popupBorder?.Padding}");
+                using (var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)Math.Ceiling(popupBorder!.Bounds.Width), (int)Math.Ceiling(popupBorder.Bounds.Height)))) { bitmap.Render(popupBorder); bitmap.Save(Path.Combine(root, name + "-popup.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions()); }
+                combo.IsDropDownOpen = false;
+            }
+            settings.Close(); return true;
+        }, CancellationToken.None));
+        await check("Activity messages switch language after reload and retain unknown legacy text", async () =>
+        {
+            localizer.Select("PL"); var store = new DataStore(Path.Combine(root, "translated-log")); var log = new ActivityLog(store);
+            var action = L.T("wylaczanie"); var result = L.F("polecenie_zakonczylo_sie_kodem_sprawdz_uprawnienia_konta_tryb_su", 127);
+            await log.AppendAsync("My Debian", action, result);
+            var saved = new ActivityLog(store); await saved.LoadAsync(); localizer.Select("EN_US");
+            assert(saved.Entries[0].DisplayAction == L.T("wylaczanie") && saved.Entries[0].DisplayResult == L.F("polecenie_zakonczylo_sie_kodem_sprawdz_uprawnienia_konta_tryb_su", 127), "new log not translated");
+            await store.WriteAsync("legacy.json", new[] { new LogEntry(DateTimeOffset.Now, "Original name", action, result) });
+            File.Copy(Path.Combine(store.DirectoryPath, "legacy.json"), Path.Combine(store.DirectoryPath, "activity.json"), true);
+            await saved.LoadAsync(); assert(saved.Entries[0].DisplayResult == L.F("polecenie_zakonczylo_sie_kodem_sprawdz_uprawnienia_konta_tryb_su", 127), "legacy formatted log not recognized");
+            await saved.AppendAsync("Original name", "Custom event", "Original free text"); assert(saved.Entries[0].DisplayResult == "Original free text", "unknown history changed");
+            assert(saved.Entries[1].Device == "Original name" && saved.Entries[1].Result == result, "original history lost");
+            localizer.Select("PL"); assert(saved.Entries[1].DisplayAction == action && saved.Entries[1].DisplayResult == result, "switch back to Polish");
+            await store.WriteAsync("activity.json", saved.Entries); await store.WriteAsync("activity.json", saved.Entries);
+            var broken = new LogEntry(DateTimeOffset.Now, "Test", action, result) { ActionTranslation = new LogTranslation("", []) };
+            await File.WriteAllTextAsync(Path.Combine(store.DirectoryPath, "activity.json"), JsonSerializer.Serialize(new[] { broken }));
+            await saved.LoadAsync(); assert(saved.Entries.Count == 2 && store.RecoveryMessages.Count > 0, "invalid log metadata ignored good backup");
+        });
         await check("Every custom window has a themed accent frame and rounded corners", () => session.Dispatch(async () =>
         {
             var window = new Window { Width = 500, Height = 400 }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);

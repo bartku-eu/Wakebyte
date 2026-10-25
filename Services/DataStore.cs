@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 namespace Wakebyte.Services;
 
 public sealed class DataStore
@@ -33,7 +34,7 @@ public sealed class DataStore
             {
                 if (!File.Exists(candidate)) continue;
                 try { var result = JsonSerializer.Deserialize<T>(await File.ReadAllTextAsync(candidate), Options) ?? throw new InvalidDataException(L.T("pusty_plik_danych")); validate?.Invoke(result); if (candidate != path) { recoveredFiles.Add(name); RecoveryMessages.Add(L.F("odtworzono_z_kopii_zapasowej", name)); } return result; }
-                catch (Exception e) when (e is JsonException or IOException or ArgumentException or NullReferenceException) { first ??= e; }
+                catch (Exception e) when (e is JsonException or IOException or InvalidDataException or ArgumentException or NullReferenceException) { first ??= e; }
             }
             throw new InvalidDataException(L.F("nie_mozna_odczytac_ani_jego_kopii_zapasowej_pliki_pozostawiono_b", name), first);
         }
@@ -55,18 +56,34 @@ public sealed class DataStore
         finally { if (File.Exists(temporary)) File.Delete(temporary); gate.Release(); }
     }
 }
-public sealed record LogEntry(DateTimeOffset Time, string Device, string Action, string Result);
+public sealed record LogEntry(DateTimeOffset Time, string Device, string Action, string Result)
+{
+    public LogTranslation? ActionTranslation { get; set; }
+    public LogTranslation? ResultTranslation { get; set; }
+    [JsonIgnore] public string DisplayAction => ActionTranslation?.Render(Action) ?? Action;
+    [JsonIgnore] public string DisplayResult => ResultTranslation?.Render(Result) ?? Result;
+    internal void CaptureTranslations()
+    {
+        ActionTranslation ??= Localizer.Current.CaptureLog(Action);
+        ResultTranslation ??= Localizer.Current.CaptureLog(Result);
+    }
+}
 public sealed class ActivityLog
 {
     private readonly DataStore store;
     private readonly SemaphoreSlim gate = new(1, 1);
     public List<LogEntry> Entries { get; private set; } = [];
     public ActivityLog(DataStore store) => this.store = store;
-    public async Task LoadAsync() => Entries = await store.ReadAsync("activity.json", () => new List<LogEntry>(), rows => { if (rows.Exists(x => x is null || x.Device is null || x.Action is null || x.Result is null)) throw new InvalidDataException(L.T("niepoprawny_dziennik_dzialan")); });
+    public async Task LoadAsync()
+    {
+        Entries = await store.ReadAsync("activity.json", () => new List<LogEntry>(), rows => { if (rows.Exists(x => x is null || x.Device is null || x.Action is null || x.Result is null || !Valid(x.ActionTranslation) || !Valid(x.ResultTranslation))) throw new InvalidDataException(L.T("niepoprawny_dziennik_dzialan")); });
+        foreach (var entry in Entries) entry.CaptureTranslations();
+    }
+    private static bool Valid(LogTranslation? text) => text is null || !string.IsNullOrWhiteSpace(text.Key) && text.Arguments is { Length: <= 16 } && Array.TrueForAll(text.Arguments, x => x is not null);
     public async Task AppendAsync(string device, string action, string result)
     {
         await gate.WaitAsync();
-        try { Entries.Insert(0, new(DateTimeOffset.Now, device, action, result)); if (Entries.Count > 500) Entries.RemoveRange(500, Entries.Count - 500); await store.WriteAsync("activity.json", Entries); }
+        try { var entry = new LogEntry(DateTimeOffset.Now, device, action, result); entry.CaptureTranslations(); Entries.Insert(0, entry); if (Entries.Count > 500) Entries.RemoveRange(500, Entries.Count - 500); await store.WriteAsync("activity.json", Entries); }
         finally { gate.Release(); }
     }
 }

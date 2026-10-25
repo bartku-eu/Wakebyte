@@ -52,7 +52,7 @@ public partial class MainWindow : Window
             hosts = new KnownHosts(store); await hosts.LoadAsync();
             log = new ActivityLog(store);
             string? logWarning = null;
-            try { await log.LoadAsync(); } catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { logWarning = L.T("dziennik_dzialan_jest_nieczytelny_lista_komputerow_zostala_wczyt"); }
+            try { await log.LoadAsync(); } catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException) { logWarning = L.T("dziennik_dzialan_jest_nieczytelny_lista_komputerow_zostala_wczyt"); }
             workflow = new SshWorkflow(vault, hosts, new SshService(hosts));
             ready = true; AddButton.IsEnabled = true; Refresh();
             BannerText.Text = logWarning ?? (settings.LoadWarning is {} warning ? L.T(warning) : L.T("sterowanie_w_sieci_lan_wake_on_lan_oraz_bezpieczne_polaczenia_ss"));
@@ -110,7 +110,7 @@ public partial class MainWindow : Window
         try { await log.AppendAsync(c?.Name ?? "Wakebyte", action, result); UpdateActivity(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { BannerText.Text = L.T("nie_mozna_zapisac_dziennika_dzialan_sprawdz_dostep_do_katalogu_d"); }
     }
-    private void UpdateActivity() => ActivityText.Text = log.Entries.Count == 0 ? L.T("gotowe_do_pracy_dodaj_komputer_aby_rozpoczac") : string.Join("\n", log.Entries.Take(3).Select(x => $"{x.Time.ToLocalTime():HH:mm}  {x.Device} · {x.Action} · {x.Result}"));
+    private void UpdateActivity() => ActivityText.Text = log.Entries.Count == 0 ? L.T("gotowe_do_pracy_dodaj_komputer_aby_rozpoczac") : string.Join("\n", log.Entries.Take(3).Select(x => $"{x.Time.ToLocalTime():HH:mm}  {x.Device} · {x.DisplayAction} · {x.DisplayResult}"));
     private async Task SaveAsync(IEnumerable<Computer> devices)
     {
         var snapshot = devices.ToList(); DeviceValidation.ValidateList(snapshot);
@@ -270,10 +270,10 @@ public partial class MainWindow : Window
     private async void HistoryClick(object? sender, RoutedEventArgs e)
     {
         if (!ready) return;
-        await Dialogs.Info(this, L.T("dziennik_dzialan"), log.Entries.Count == 0 ? L.T("brak_zapisanych_dzialan") : string.Join("\n\n", log.Entries.Select(x => $"{x.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss} · {x.Device}\n{x.Action} · {x.Result}")));
+        await Dialogs.Info(this, L.T("dziennik_dzialan"), log.Entries.Count == 0 ? L.T("brak_zapisanych_dzialan") : string.Join("\n\n", log.Entries.Select(x => $"{x.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss} · {x.Device}\n{x.DisplayAction} · {x.DisplayResult}")));
     }
     private void SidebarDragPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e) { if (e.GetPosition(this).Y < 68 && (e.Pointer.Type != Avalonia.Input.PointerType.Mouse || e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) && e.ClickCount <= 1) BorderlessFrame.BeginMove(this, e); }
-    private void SidebarDoubleTapped(object? sender, Avalonia.Input.TappedEventArgs e) { if (e.GetPosition(this).Y < 60) WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; }
+    private void SidebarDoubleTapped(object? sender, Avalonia.Input.TappedEventArgs e) { if (e.GetPosition(this).Y < 60) BorderlessFrame.ToggleMaximize(this); }
     private void SetupPreview()
     {
         var args = Environment.GetCommandLineArgs();
@@ -287,6 +287,20 @@ public partial class MainWindow : Window
         computers.Add(new Computer { Name = "Workstation", Host = "192.168.1.42", Mac = "AA:BB:CC:DD:EE:FE", System = "Windows" });
         if (args.Contains("--preview-grid")) for (var i = 3; i <= 10; i++) computers.Add(new Computer { Name = $"LAN device {i}", Host = $"192.168.1.{i + 40}", Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", IconId = i % 2 == 0 ? "nas" : "laptop" });
         Refresh(); AddButton.IsEnabled = true; BannerText.Text = L.T("sterowanie_w_sieci_lan_wake_on_lan_oraz_bezpieczne_polaczenia_ss");
+        if (args.Contains("--preview-settings"))
+            Opened += (_, _) => DispatcherTimer.RunOnce(() => { var dialog = new SettingsWindow(new SettingsService(Path.Combine(Path.GetTempPath(), "Wakebyte-Preview-Settings"))); dialog.Show(this); DispatcherTimer.RunOnce(() => { Capture(dialog, "preview-settings.png"); dialog.Close(); Close(); }, TimeSpan.FromMilliseconds(700)); }, TimeSpan.FromMilliseconds(500));
+        if (args.Contains("--preview-restore")) Opened += async (_, _) =>
+        {
+            await Task.Delay(200);
+            var size = Bounds.Size; var position = Position;
+            for (var i = 0; i < 3; i++)
+            {
+                BorderlessFrame.ToggleMaximize(this); await Task.Delay(200);
+                BorderlessFrame.ToggleMaximize(this); await Task.Delay(200);
+                if (Math.Abs(Bounds.Width - size.Width) > 1 || Math.Abs(Bounds.Height - size.Height) > 1 || Math.Abs(Position.X - position.X) > 1 || Math.Abs(Position.Y - position.Y) > 1) Environment.ExitCode = 1;
+            }
+            Capture(this, "preview-restore.png"); Close();
+        };
         if (Environment.GetCommandLineArgs().Contains("--preview-editor"))
             Opened += (_, _) => DispatcherTimer.RunOnce(() => { var editor = new ComputerEditor(); if (args.Contains("--preview-small")) { editor.Width = 380; editor.Height = 400; } editor.Show(this); DispatcherTimer.RunOnce(() => Preview(editor, editor.FindControl<ScrollViewer>("EditorScroll")!, "preview-editor.png", () => { editor.Close(); Close(); }), TimeSpan.FromSeconds(1)); }, TimeSpan.FromMilliseconds(500));
         if (Environment.GetCommandLineArgs().Contains("--preview")) Opened += (_, _) => DispatcherTimer.RunOnce(() => Preview(this, MainScroll, "preview.png", Close), TimeSpan.FromSeconds(2));

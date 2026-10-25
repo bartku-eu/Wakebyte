@@ -29,6 +29,6 @@ W gotowym folderze aplikacji `Lang` znajduje się obok `Wakebyte.exe`; pliki mo�
 
 Przykład jest skrócony. Do pełnego tłumaczenia użyj całego pliku angielskiego. Brakujące klucze korzystają z angielskiego, a błędne znaczniki formatu powodują użycie angielskiej wersji komunikatu. Uszkodzone pliki i powtarzające się kody są pomijane; Ustawienia pokazują informację o problemie.
 
-Opcja „System” wybiera dokładny język systemu, następnie pasujący język regionalny (np. `de-AT` → `de-DE`), a na końcu angielski. Wybrany język jest zapamiętywany i zmienia otwarty główny interfejs od razu. Historyczne wpisy w dzienniku zachowują język z chwili zapisu.
+Opcja „System” wybiera dokładny język systemu, następnie pasujący język regionalny (np. `de-AT` → `de-DE`), a na końcu angielski. Wybrany język jest zapamiętywany i zmienia otwarty główny interfejs od razu. Dziennik wyświetla rozpoznane akcje i komunikaty w aktualnie wybranym języku. Nowe wpisy zachowują klucz tłumaczenia i argumenty, a standardowe starsze wpisy PL/EN są rozpoznawane przy odczycie. Oryginalny tekst pozostaje zapisany; nieznane starsze komunikaty i nazwy urządzeń nie są automatycznie zmieniane.
 
 Dodając nowy napis w kodzie, dopisz ten sam klucz do obu podstawowych plików. XAML używa `{loc:Tr Key=ustawienia}`, C# — `L.T("ustawienia")` lub `L.F("klucz", argumenty)`. Testy sprawdzają zgodność kluczy i znaczników PL/EN.

@@ -37,7 +37,7 @@ public partial class WindowBar : UserControl
         if (!IsButton(e.Source) && e.ClickCount <= 1 && Owner is {} window) BorderlessFrame.BeginMove(window, e);
     }
     private void BarDoubleTapped(object? sender, TappedEventArgs e) { if (!IsButton(e.Source)) ToggleMaximize(); }
-    private void ToggleMaximize() { if (Owner is { CanResize: true } w) w.WindowState = w.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; }
+    private void ToggleMaximize() { if (Owner is {} w) BorderlessFrame.ToggleMaximize(w); }
     private void MinimizeClick(object? sender, RoutedEventArgs e) { if (Owner is {} w) w.WindowState = WindowState.Minimized; }
     private void MaximizeClick(object? sender, RoutedEventArgs e) => ToggleMaximize();
     private void CloseClick(object? sender, RoutedEventArgs e) => Owner?.Close();

@@ -43,7 +43,7 @@ public sealed class Computer : INotifyPropertyChanged
     [JsonIgnore] public bool SshActionsEnabled => !IsBusy && SshEnabled;
     [JsonIgnore] public string EffectiveSshHost => string.IsNullOrWhiteSpace(SshHost) ? Host : SshHost;
     [JsonIgnore] public Geometry IconGeometry => DeviceIcon.Find(IconId).Geometry;
-    [JsonIgnore] public string Details => $"{Host}   ·   {(System == "Inny Linux" ? L.T("inny_linux") : System)}   ·   {Mac}";
+    [JsonIgnore] public string SystemLabel => System == "Inny Linux" ? L.T("inny_linux") : System;
     [JsonIgnore] public string StatusLabel => Availability switch { Reachability.Available => L.T("dostepny"), Reachability.Unconfirmed => L.T("niepotwierdzony"), _ => L.T("nieznany") };
     [JsonIgnore] public string StatusDetails => IsBusy ? Operation : !SshEnabled ? L.T("ssh_nieskonfigurowane") : SshAvailable switch { true => L.T("ssh_port_dostepny"), false => L.T("ssh_brak_odpowiedzi"), _ => L.T("ssh_jeszcze_nie_sprawdzono") };
     public event PropertyChangedEventHandler? PropertyChanged;

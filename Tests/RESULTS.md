@@ -1,6 +1,6 @@
 # Wyniki weryfikacji — 25.10.2026
 
-Windows x64, .NET 10, Avalonia 12.1.4, Debug framework-dependent: 50 sprawdzeń zaliczonych, kompilacja bez ostrzeżeń i błędów.
+Windows x64, .NET 10, Avalonia 12.1.4, Debug framework-dependent: 53 sprawdzenia zaliczonych, kompilacja bez ostrzeżeń i błędów.
 
 - Wake-on-LAN: struktura magic packet i rzeczywisty odbiór datagramu UDP.
 - Zapis: konfiguracja, kopie zapasowe, odzyskiwanie, zachowanie uszkodzonego oryginału i blokowanie niebezpiecznego zapisu.
@@ -19,3 +19,5 @@ Próba startu i renderowania dotyczy rzeczywistego `Wakebyte.exe` z bibliotekami
 SSH w testach korzysta wyłącznie z serwera 127.0.0.1, który rejestruje komendy i nigdy ich nie wykonuje. Nie wyłączano ani nie restartowano urządzeń. Raporty i klucze fixture są poza repozytorium, w `%LOCALAPPDATA%\Wakebyte-TestRuns`.
 
 Ograniczenia: testy dotyku są symulowane przez Avalonia Headless; sterownik Surface, fizyczny dotyk, pióro, obrót ekranu, skala 150% i klawiatura ekranowa wymagają potwierdzenia na urządzeniu. Nie uruchamiano graficznej aplikacji na Fedorze/Debianie. Nie tworzono Release ani nowego wariantu self-contained.
+
+Dodatkowe regresje: powtarzane przywracanie wymiarów i pozycji po maksymalizacji, wygląd otwartych list motywu/języka, przełączanie języka trwałego dziennika (nowe i starsze wpisy, parametry komunikatów oraz odzyskiwanie przy uszkodzonych metadanych). Próba startu programu na Windows obejmuje trzy cykle maksymalizacji i przywrócenia.

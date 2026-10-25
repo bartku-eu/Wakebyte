@@ -7,7 +7,7 @@ namespace Wakebyte;
 
 public sealed class DeviceGridPanel : Panel
 {
-    internal const double MinimumCardWidth = 340;
+    internal const double MinimumCardWidth = 400;
     internal const double Gap = 12;
     internal static int Columns(double width) => Math.Max(1, (int)Math.Floor((width + Gap) / (MinimumCardWidth + Gap)));
 
@@ -51,22 +51,21 @@ public sealed class DeviceCardLayout : Grid
     public DeviceCardLayout()
     {
         ColumnDefinitions = new ColumnDefinitions("*,Auto");
-        RowDefinitions = new RowDefinitions("Auto,Auto,Auto");
+        RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (Children.Count >= 3 && Children[1] is WrapPanel status)
+        if (Children.Count >= 4)
         {
+            var status = Children[1];
             var compact = availableSize.Width < 300;
             Classes.Set("compact", compact);
             SetColumnSpan(Children[0], compact ? 2 : 1);
-            SetColumn(status, compact ? 0 : 1); SetRow(status, compact ? 1 : 0); SetColumnSpan(status, compact ? 2 : 1);
-            status.Orientation = compact ? Orientation.Horizontal : Orientation.Vertical;
+            SetColumn(status, compact ? 0 : 1); SetRow(status, compact ? 2 : 0); SetColumnSpan(status, compact ? 2 : 1);
             status.HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             status.MaxWidth = compact ? double.PositiveInfinity : 155;
             status.Margin = compact ? new Thickness(0, 12, 0, 0) : new Thickness(12, 0, 0, 0);
-            if (status.Children.Count > 0) status.Children[0].HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         }
         return base.MeasureOverride(availableSize);
     }

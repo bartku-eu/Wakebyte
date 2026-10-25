@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1080" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" WindowDecorations="None">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1160" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" WindowDecorations="None">
  <Window.Styles>
   <Style Selector="Border#Sidebar"><Setter Property="Padding" Value="18,20,18,22"/></Style>
   <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,72,26,16"/></Style>
@@ -51,10 +51,15 @@
      <Border Classes="panel deviceCard" Padding="16"><local:DeviceCardLayout>
       <Grid ColumnDefinitions="42,*">
        <Border Width="32" Height="32" Background="{DynamicResource IconBackgroundBrush}" CornerRadius="8" VerticalAlignment="Top"><PathIcon Data="{Binding IconGeometry}" Foreground="{DynamicResource AccentTextBrush}" Width="22" Height="22"/></Border>
-       <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Details}" Classes="muted" FontSize="11"/></StackPanel>
+       <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </Grid>
-      <WrapPanel Classes="deviceStatus"><Border Classes="statusBadge" Classes.online="{Binding Online}" CornerRadius="6" Padding="9,5" Margin="0,0,8,6"><TextBlock Text="{Binding StatusLabel}" FontSize="11"/></Border><TextBlock Text="{Binding StatusDetails}" Classes="muted" FontSize="11" Margin="0,5,0,6"/></WrapPanel>
-      <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"><Button Content="{loc:Tr Key=wybudz}" Classes="primary deviceAction" Tag="{Binding}" Click="WakeClick" IsEnabled="{Binding ActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=wylacz_2}" Classes="deviceAction" Tag="{Binding}" Click="ShutdownClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=restart_2}" Classes="deviceAction" Tag="{Binding}" Click="RestartClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="&#x2022;&#x2022;&#x2022;" Classes="deviceAction" Tag="{Binding}" Click="MenuClick" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{loc:Tr Key=edytuj_lub_usun_komputer}" Margin="0,6,0,0"/></WrapPanel>
+      <Border Classes="statusBadge" Classes.online="{Binding Online}" CornerRadius="8" Padding="10,6" VerticalAlignment="Top"><TextBlock Text="{Binding StatusLabel}" FontSize="11"/></Border>
+      <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="42,10,0,0" Spacing="6">
+       <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding Host}" FontSize="13"/><TextBlock Grid.Column="1" Text="{Binding SystemLabel}" Classes="muted" FontSize="12" Margin="12,0,0,0"/></Grid>
+       <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Text="MAC" Classes="muted" FontSize="10" VerticalAlignment="Center"/><TextBlock Text="{Binding Mac}" Classes="muted" FontSize="11"/></StackPanel>
+       <TextBlock Text="{Binding StatusDetails}" Classes="muted" FontSize="12" Margin="0,3,0,0"/>
+      </StackPanel>
+      <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0" VerticalAlignment="Bottom"><Button Content="{loc:Tr Key=wybudz}" Classes="primary deviceAction" Tag="{Binding}" Click="WakeClick" IsEnabled="{Binding ActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=wylacz_2}" Classes="deviceAction" Tag="{Binding}" Click="ShutdownClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=restart_2}" Classes="deviceAction" Tag="{Binding}" Click="RestartClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="&#x2022;&#x2022;&#x2022;" Classes="deviceAction" Tag="{Binding}" Click="MenuClick" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{loc:Tr Key=edytuj_lub_usun_komputer}" Margin="0,6,0,0"/></WrapPanel>
      </local:DeviceCardLayout></Border>
     </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
     <Border x:Name="EmptyState" IsVisible="False" Classes="panel" Padding="24"><StackPanel Spacing="8"><TextBlock Text="{loc:Tr Key=nie_znaleziono_komputerow}" FontSize="18"/><TextBlock Text="{loc:Tr Key=zmien_wyszukiwanie_lub_dodaj_nowe_urzadzenie}" Classes="muted"/></StackPanel></Border>
