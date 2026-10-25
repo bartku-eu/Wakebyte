@@ -4,7 +4,7 @@ Aplikacja jest gotowa do tego etapu. Najpierw użyj jednego komputera w tej same
 
 ## 1. Dodanie urządzenia i zapis
 
-Uruchom `artifacts\current-debug\Wakebyte.exe`. Dodaj nazwę, IP/nazwę hosta, fizyczny MAC karty sieciowej, właściwy system i ikonę. Ustaw adres rozgłoszeniowy właściwy dla podsieci, np. `192.168.1.255` dla `192.168.1.0/24`; nie zakładaj końcówki `.255` dla każdej maski. Możesz zacząć od domyślnego `255.255.255.255` w prostej sieci LAN.
+Uruchom `Wakebyte.exe` z wybranego folderu w `artifacts\RTM-1.0.0` (self-contained nie wymaga instalacji .NET). Przy kompilacji deweloperskiej plik znajduje się w `artifacts\current-debug`. Dodaj nazwę, IP/nazwę hosta, fizyczny MAC karty sieciowej, właściwy system i ikonę. Ustaw adres rozgłoszeniowy właściwy dla podsieci, np. `192.168.1.255` dla `192.168.1.0/24`; nie zakładaj końcówki `.255` dla każdej maski. Możesz zacząć od domyślnego `255.255.255.255` w prostej sieci LAN.
 
 Włącz SSH, podaj port (zwykle 22) i sposób logowania. Przy kluczu wskaż plik prywatny na komputerze, na którym działa Wakebyte. Dla Linuksa wybierz sposób uzyskania uprawnień. Na początek zwykle najłatwiej sprawdzić `sudo — zapytaj o hasło do tej operacji`, jeśli konto ma już uprawnienia sudo.
 
