@@ -1,0 +1,29 @@
+param([string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) '.venv\Scripts\python.exe'), [switch]$SkipSigning)
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path -LiteralPath $Python)) { throw 'Create .venv with Python and install Tests/requirements.txt, or pass -Python.' }
+& $Python -c 'import paramiko'
+if ($LASTEXITCODE -ne 0) { throw 'Install Tests/requirements.txt in the selected Python environment.' }
+& dotnet build (Join-Path $projectRoot 'Tests\Wakebyte.Checks.csproj') -c Debug --no-self-contained
+if ($LASTEXITCODE -ne 0) { throw 'Kompilacja testów nie powiodła się.' }
+if (-not $SkipSigning) {
+    $files = @('Wakebyte.dll','Wakebyte.Checks.dll','Wakebyte.Checks.exe') | ForEach-Object { Join-Path $projectRoot "Tests\bin\Debug\net10.0\$_" }
+    & (Join-Path $PSScriptRoot 'Sign-Local.ps1') -Files $files
+}
+$runDirectory = Join-Path $env:LOCALAPPDATA ('Wakebyte-TestRuns\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
+$fixtureScript = Join-Path $projectRoot 'Tests\ssh_fixture.py'
+$fixtureProcess = Start-Process -FilePath $Python -ArgumentList @('"' + $fixtureScript + '"','"' + $runDirectory + '"') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDirectory 'fixture-stdout.log') -RedirectStandardError (Join-Path $runDirectory 'fixture-stderr.log')
+try {
+    $readyFile = Join-Path $runDirectory 'server.json'
+    for ($attempt=0; $attempt -lt 50 -and -not (Test-Path -LiteralPath $readyFile); $attempt++) {
+        $fixtureProcess.Refresh(); if ($fixtureProcess.HasExited) { break }; Start-Sleep -Milliseconds 100
+    }
+    if (-not (Test-Path -LiteralPath $readyFile)) { throw 'Serwer testowy nie wystartował. Sprawdź instalację paramiko w wybranym Pythonie.' }
+    & dotnet (Join-Path $projectRoot 'Tests\bin\Debug\net10.0\Wakebyte.Checks.dll') $runDirectory
+    if ($LASTEXITCODE -ne 0) { throw "Testy nie powiodły się. Raport: $runDirectory" }
+    Write-Host "Raport: $runDirectory"
+} finally {
+    $fixtureProcess.Refresh()
+    if (-not $fixtureProcess.HasExited) { Stop-Process -Id $fixtureProcess.Id }
+}

@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1080" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" WindowDecorations="None">
+ <Window.Styles>
+  <Style Selector="Border#Sidebar"><Setter Property="Padding" Value="18,20,18,22"/></Style>
+  <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,72,26,16"/></Style>
+  <Style Selector="StackPanel#Navigation"><Setter Property="Margin" Value="0,36,0,0"/></Style>
+  <Style Selector="Image#BrandImage"><Setter Property="Width" Value="56"/></Style>
+  <Style Selector="ScrollViewer#MainScroll"><Setter Property="Margin" Value="0,20,-20,12"/></Style>
+  <Style Selector="Window.compact Border#Sidebar"><Setter Property="Padding" Value="8,18,8,18"/></Style>
+  <Style Selector="Window.compact TextBlock.navLabel"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Window.compact TextBlock#BrandText"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Window.compact StackPanel#SidebarFooter"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Window.compact Grid#MainArea"><Setter Property="Margin" Value="16,66,16,12"/></Style>
+  <Style Selector="Window.compact StackPanel#Navigation"><Setter Property="Margin" Value="0,24,0,0"/></Style>
+  <Style Selector="Window.compact Image#BrandImage"><Setter Property="Width" Value="48"/></Style>
+  <Style Selector="Window.compact Button.nav"><Setter Property="Padding" Value="10,10"/></Style>
+  <Style Selector="Window.compact ScrollViewer#MainScroll"><Setter Property="Margin" Value="0,16,-10,10"/></Style>
+ </Window.Styles>
+ <Grid x:Name="Shell" ColumnDefinitions="216,*">
+  <local:WindowBar Grid.Column="1" VerticalAlignment="Top" ZIndex="2"/>
+  <Border x:Name="Sidebar" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" PointerPressed="SidebarDragPressed" DoubleTapped="SidebarDoubleTapped">
+   <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Orientation="Horizontal" Spacing="6"><Image x:Name="BrandImage" Source="avares://Wakebyte/wakebyte_logo.png" Height="48" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="{loc:Tr Key=logo_wakebyte}"/><TextBlock x:Name="BrandText" Text="wakebyte" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/></StackPanel>
+    <StackPanel x:Name="Navigation" Grid.Row="1" Spacing="10">
+     <TextBlock Text="{loc:Tr Key=twoja_przestrzen}" Classes="muted navLabel" FontSize="10" Margin="10,0,0,8"/>
+     <Button Classes="nav selected" Click="AllClick" ToolTip.Tip="{loc:Tr Key=komputery}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="▦" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=komputery}" Classes="navLabel"/></StackPanel></Button>
+     <Button Classes="nav" Click="HistoryClick" ToolTip.Tip="{loc:Tr Key=dziennik_dzialan}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="◷" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=dziennik_dzialan}" Classes="navLabel"/></StackPanel></Button>
+     <Button x:Name="SettingsButton" Classes="nav" Click="SettingsClick" ToolTip.Tip="{loc:Tr Key=ustawienia}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="⚙" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=ustawienia}" Classes="navLabel"/></StackPanel></Button>
+    </StackPanel>
+    <StackPanel x:Name="SidebarFooter" Grid.Row="2" Spacing="12"><Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12"><StackPanel Spacing="5"><TextBlock Text="{loc:Tr Key=siec_lokalna}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12"/><TextBlock Text="{loc:Tr Key=twoj_pulpit_sterowania_lan}" Classes="muted" FontSize="10"/></StackPanel></Border><TextBlock x:Name="VersionText" Classes="muted" FontSize="10" HorizontalAlignment="Center"/></StackPanel>
+   </Grid>
+  </Border>
+  <Grid x:Name="MainArea" Grid.Column="1" RowDefinitions="Auto,*,Auto">
+   <Grid x:Name="MainHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+    <StackPanel x:Name="HeadingPanel" Spacing="6"><TextBlock Text="{loc:Tr Key=twoje_komputery}" FontSize="26" FontWeight="SemiBold"/><TextBlock Text="{loc:Tr Key=obudz_zarzadzaj_wracaj_do_swoich_zadan}" Classes="muted" FontSize="13"/></StackPanel>
+    <Button x:Name="AddButton" Grid.Column="1" IsEnabled="False" Classes="primary" Content="{loc:Tr Key=dodaj_komputer_2}" VerticalAlignment="Center" Click="AddClick" Margin="12,0,0,0"/>
+   </Grid>
+   <ScrollViewer x:Name="MainScroll" Classes="quiet" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="16" Margin="0,0,8,0">
+    <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12"><TextBlock x:Name="BannerText" Text="{loc:Tr Key=wczytywanie_konfiguracji}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12"/></Border>
+    <Border x:Name="OperationPanel" IsVisible="False" Classes="panel" Padding="14,10"><StackPanel Spacing="8"><TextBlock x:Name="OperationText"/><Button Content="{loc:Tr Key=anuluj_oczekiwanie}" Click="CancelOperationClick" HorizontalAlignment="Left"/></StackPanel></Border>
+    <Grid ColumnDefinitions="*,10,*,10,*">
+     <Border Classes="panel" Padding="14,12"><StackPanel Spacing="6"><TextBlock Text="{loc:Tr Key=wszystkie_urzadzenia}" Classes="muted" FontSize="10"/><TextBlock x:Name="TotalCount" Text="0" FontSize="26" FontWeight="SemiBold"/></StackPanel></Border>
+     <Border Grid.Column="2" Classes="panel" Padding="14,12"><StackPanel Spacing="6"><TextBlock Text="{loc:Tr Key=dostepne}" Foreground="{DynamicResource AccentTextBrush}" FontSize="10"/><TextBlock x:Name="OnlineCount" Text="0" FontSize="26" FontWeight="SemiBold"/></StackPanel></Border>
+     <Border Grid.Column="4" Classes="panel" Padding="14,12"><StackPanel Spacing="6"><TextBlock Text="{loc:Tr Key=niepotwierdzone}" Classes="muted" FontSize="10"/><TextBlock x:Name="OfflineCount" Text="0" FontSize="26" FontWeight="SemiBold"/></StackPanel></Border>
+    </Grid>
+    <StackPanel Spacing="10">
+     <TextBox x:Name="SearchBox" PlaceholderText="{loc:Tr Key=szukaj_po_nazwie_adresie_ip_lub_mac}" TextChanged="SearchChanged"/>
+     <WrapPanel><Button x:Name="AllFilter" Content="{loc:Tr Key=wszystkie}" Classes="primary" Click="AllClick" Margin="0,0,6,6"/><Button x:Name="OnlineFilter" Content="{loc:Tr Key=dostepne_2}" Click="OnlineClick" Margin="0,0,6,6"/><Button x:Name="OfflineFilter" Content="{loc:Tr Key=pozostale}" Click="OfflineClick" Margin="0,0,6,6"/></WrapPanel>
+     <TextBlock x:Name="ResultLabel" Classes="muted" FontSize="10"/>
+    </StackPanel>
+    <ItemsControl x:Name="DeviceList"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="local:Computer">
+     <Border Classes="panel" Padding="16"><Grid ColumnDefinitions="42,*" RowDefinitions="Auto,Auto,Auto">
+      <Border Width="32" Height="32" Background="{DynamicResource IconBackgroundBrush}" CornerRadius="8" VerticalAlignment="Top"><PathIcon Data="{Binding IconGeometry}" Foreground="{DynamicResource AccentTextBrush}" Width="22" Height="22"/></Border>
+      <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Details}" Classes="muted" FontSize="11"/></StackPanel>
+      <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,4"><Border Classes="statusBadge" Classes.online="{Binding Online}" CornerRadius="6" Padding="9,5" Margin="0,0,10,6"><TextBlock Text="{Binding StatusLabel}" FontSize="11"/></Border><TextBlock Text="{Binding StatusDetails}" Classes="muted" FontSize="11" Margin="0,5,0,6"/></WrapPanel>
+      <WrapPanel Grid.Row="2" Grid.ColumnSpan="2"><Button Content="{loc:Tr Key=wybudz}" Classes="primary" Tag="{Binding}" Click="WakeClick" IsEnabled="{Binding ActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=wylacz_2}" Tag="{Binding}" Click="ShutdownClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="{loc:Tr Key=restart_2}" Tag="{Binding}" Click="RestartClick" IsEnabled="{Binding SshActionsEnabled}" Margin="0,6,8,0"/><Button Content="•••" Tag="{Binding}" Click="MenuClick" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{loc:Tr Key=edytuj_lub_usun_komputer}" Margin="0,6,0,0"/></WrapPanel>
+     </Grid></Border>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <Border x:Name="EmptyState" IsVisible="False" Classes="panel" Padding="24"><StackPanel Spacing="8"><TextBlock Text="{loc:Tr Key=nie_znaleziono_komputerow}" FontSize="18"/><TextBlock Text="{loc:Tr Key=zmien_wyszukiwanie_lub_dodaj_nowe_urzadzenie}" Classes="muted"/></StackPanel></Border>
+    <Border Classes="panel" Padding="16"><StackPanel Spacing="10"><TextBlock Text="{loc:Tr Key=ostatnia_aktywnosc}" FontWeight="SemiBold"/><TextBlock x:Name="ActivityText" Classes="muted"/></StackPanel></Border>
+   </StackPanel></ScrollViewer>
+   <TextBlock Grid.Row="2" Text="{loc:Tr Key=konfiguracja_zapisywana_lokalnie_hasla_w_magazynie_systemowym}" Classes="muted" FontSize="10" Margin="0,0,18,0"/>
+  </Grid>
+ </Grid>
+</Window>

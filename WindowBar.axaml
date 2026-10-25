@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" x:Class="Wakebyte.WindowBar" Height="48">
+ <Border Background="{DynamicResource SidebarBrush}" PointerPressed="DragPressed" DoubleTapped="BarDoubleTapped">
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="0">
+   <Button Classes="caption minimize" Click="MinimizeClick" ToolTip.Tip="{loc:Tr Key=minimalizuj}" AutomationProperties.Name="{loc:Tr Key=minimalizuj}">
+    <Canvas Width="14" Height="14"><Path Data="M2,7 H12" Stroke="{DynamicResource MinimizeBrush}" StrokeThickness="1.5"/></Canvas>
+   </Button>
+   <Button x:Name="MaximizeButton" Classes="caption maximize" Click="MaximizeClick" ToolTip.Tip="{loc:Tr Key=maksymalizuj_przywroc}" AutomationProperties.Name="{loc:Tr Key=maksymalizuj_lub_przywroc}">
+    <Canvas Width="14" Height="14"><Path x:Name="MaximizeGlyph" Data="M2,2 H12 V12 H2 Z" Stroke="{DynamicResource MaximizeBrush}" StrokeThickness="1.5"/></Canvas>
+   </Button>
+   <Button Classes="caption close" Click="CloseClick" ToolTip.Tip="{loc:Tr Key=zamknij}" AutomationProperties.Name="{loc:Tr Key=zamknij}">
+    <Canvas Width="14" Height="14"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{DynamicResource CloseBrush}" StrokeThickness="1.5"/></Canvas>
+   </Button>
+  </StackPanel>
+ </Border>
+</UserControl>

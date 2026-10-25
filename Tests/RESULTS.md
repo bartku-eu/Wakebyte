@@ -1,0 +1,19 @@
+# Wyniki weryfikacji — 25.10.2026
+
+Windows x64, .NET 10, Avalonia 12.1.4, Debug framework-dependent: 46 sprawdzeń zaliczonych, kompilacja bez ostrzeżeń i błędów.
+
+- Wake-on-LAN: struktura magic packet i rzeczywisty odbiór datagramu UDP.
+- Zapis: konfiguracja, kopie zapasowe, odzyskiwanie, zachowanie uszkodzonego oryginału i blokowanie niebezpiecznego zapisu.
+- SSH: hasło, szyfrowany klucz, zaufanie do hosta przed uwierzytelnianiem, zmiana klucza, sudo stdin, własne komendy, błędy uprawnień/kod 127, rozłączenie, anulowanie i timeout.
+- Windows Credential Manager: zapis, odczyt, usunięcie i izolacja zmienionego kontekstu hosta.
+- UI: dodawanie, edycja, ikony, trwały zapis, anulowanie, test SSH i potwierdzanie hosta, ukrywanie przewijania.
+- Dotyk: przesuwanie własnej belki, zmiana rozmiaru narożnikiem, większe strefy dotyku/pióra i ograniczenia rozmiaru.
+- Mały ekran: okna główne 1280×740, 853×500, 640×480 i 420×360 jednostek logicznych; widoczna belka i akcje. Małe okna edycji, ustawień i informacji mają przewijaną zawartość oraz dostępne przyciski.
+- Motyw i język: trwały zapis, Ciemny/Jasny/System, przełączanie istniejących kontrolek PL/EN, wykrywanie dodanego języka, fallback i uszkodzone pliki.
+- Tłumaczenia PL/EN: zgodność kluczy i znaczników formatu; brak brakujących odwołań w kodzie/XAML.
+
+Próba startu i renderowania dotyczy rzeczywistego `Wakebyte.exe` z bibliotekami w `lib`. Lokalna aplikacja i jej DLL są podpisane istniejącym certyfikatem użytkownika. Podglądy nie korzystają z konfiguracji ani poświadczeń użytkownika.
+
+SSH w testach korzysta wyłącznie z serwera 127.0.0.1, który rejestruje komendy i nigdy ich nie wykonuje. Nie wyłączano ani nie restartowano urządzeń. Raporty i klucze fixture są poza repozytorium, w `%LOCALAPPDATA%\Wakebyte-TestRuns`.
+
+Ograniczenia: testy dotyku są symulowane przez Avalonia Headless; sterownik Surface, fizyczny dotyk, pióro, obrót ekranu, skala 150% i klawiatura ekranowa wymagają potwierdzenia na urządzeniu. Nie uruchamiano graficznej aplikacji na Fedorze/Debianie. Nie tworzono Release ani nowego wariantu self-contained.

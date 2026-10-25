@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <ResourceDictionary.ThemeDictionaries>
+  <ResourceDictionary x:Key="Dark">
+   <SolidColorBrush x:Key="WindowBrush">#101419</SolidColorBrush>
+   <SolidColorBrush x:Key="SidebarBrush">#141A21</SolidColorBrush>
+   <SolidColorBrush x:Key="TextBrush">#EDF2F5</SolidColorBrush>
+   <SolidColorBrush x:Key="MutedBrush">#8B98A6</SolidColorBrush>
+   <SolidColorBrush x:Key="BorderBrush">#2B3540</SolidColorBrush>
+   <SolidColorBrush x:Key="PanelBrush">#181F27</SolidColorBrush>
+   <SolidColorBrush x:Key="ControlBrush">#242D37</SolidColorBrush>
+   <SolidColorBrush x:Key="InputBrush">#151C23</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentForegroundBrush">#10271F</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentSoftBrush">#1C302C</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentTextBrush">#82EACB</SolidColorBrush>
+   <SolidColorBrush x:Key="IconBackgroundBrush">#28363F</SolidColorBrush>
+   <SolidColorBrush x:Key="DangerBrush">#FFB4A7</SolidColorBrush>
+   <SolidColorBrush x:Key="MinimizeBrush">#81BDF5</SolidColorBrush>
+   <SolidColorBrush x:Key="MaximizeBrush">#7DE1BB</SolidColorBrush>
+   <SolidColorBrush x:Key="CloseBrush">#F0949E</SolidColorBrush>
+   <SolidColorBrush x:Key="MinimizeHoverBrush">#22374D</SolidColorBrush>
+   <SolidColorBrush x:Key="MaximizeHoverBrush">#224035</SolidColorBrush>
+   <SolidColorBrush x:Key="CloseHoverBrush">#482A33</SolidColorBrush>
+  </ResourceDictionary>
+  <ResourceDictionary x:Key="Light">
+   <SolidColorBrush x:Key="WindowBrush">#F2F6F8</SolidColorBrush>
+   <SolidColorBrush x:Key="SidebarBrush">#E9F0F3</SolidColorBrush>
+   <SolidColorBrush x:Key="TextBrush">#172B36</SolidColorBrush>
+   <SolidColorBrush x:Key="MutedBrush">#526976</SolidColorBrush>
+   <SolidColorBrush x:Key="BorderBrush">#C7D5DC</SolidColorBrush>
+   <SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush>
+   <SolidColorBrush x:Key="ControlBrush">#E4EDF2</SolidColorBrush>
+   <SolidColorBrush x:Key="InputBrush">#FFFFFF</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentForegroundBrush">#10271F</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentSoftBrush">#DDF2E9</SolidColorBrush>
+   <SolidColorBrush x:Key="AccentTextBrush">#176F53</SolidColorBrush>
+   <SolidColorBrush x:Key="IconBackgroundBrush">#E1EEEA</SolidColorBrush>
+   <SolidColorBrush x:Key="DangerBrush">#AB3443</SolidColorBrush>
+   <SolidColorBrush x:Key="MinimizeBrush">#236CAA</SolidColorBrush>
+   <SolidColorBrush x:Key="MaximizeBrush">#197954</SolidColorBrush>
+   <SolidColorBrush x:Key="CloseBrush">#B9374C</SolidColorBrush>
+   <SolidColorBrush x:Key="MinimizeHoverBrush">#D5E6F5</SolidColorBrush>
+   <SolidColorBrush x:Key="MaximizeHoverBrush">#CBEADD</SolidColorBrush>
+   <SolidColorBrush x:Key="CloseHoverBrush">#F6D7DE</SolidColorBrush>
+  </ResourceDictionary>
+ </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,15 @@
+<Project>
+  <Target Name="WakebyteFolderLayout" AfterTargets="Publish" Condition="'$(WakebyteFolderLayout)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <Error Condition="'$(SelfContained)' == 'true'" Text="The current folder layout is verified for framework-dependent builds only." />
+    <MakeDir Directories="$(PublishDir)lib" />
+    <ItemGroup>
+      <_WakebyteLibrary Include="$(PublishDir)*.dll;$(PublishDir)*.json;$(PublishDir)*.pdb;$(PublishDir)*.xml" />
+    </ItemGroup>
+    <Move SourceFiles="@(_WakebyteLibrary)" DestinationFolder="$(PublishDir)lib" />
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(PublishDir)Wakebyte.exe"
+                   AppBinaryName="lib/Wakebyte.dll"
+                   IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')"
+                   WindowsGraphicalUserInterface="true" />
+  </Target>
+</Project>

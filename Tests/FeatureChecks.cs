@@ -1,0 +1,162 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using Wakebyte;
+using Wakebyte.Localization;
+using Wakebyte.Services;
+
+internal static class FeatureChecks
+{
+    public static async Task RunAsync(Func<string, Func<Task>, Task> check, Action<bool, string> assert, string root)
+    {
+        var localizer = Localizer.Current;
+        await check("Language files have matching keys and format placeholders", () =>
+        {
+            var files = localizer.Languages.Select(x => JsonSerializer.Deserialize<LanguageFile>(File.ReadAllText(x.FilePath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!).ToArray();
+            var english = files.Single(x => x.Code == "EN_US");
+            foreach (var file in files)
+            {
+                assert(file.Strings.Keys.Order().SequenceEqual(english.Strings.Keys.Order()), "missing translation keys: " + file.Code);
+                foreach (var pair in english.Strings)
+                {
+                    var placeholders = (string text) => Regex.Matches(text, @"\{\d+(?:[^}]*)\}").Select(x => x.Value).Order();
+                    assert(placeholders(pair.Value).SequenceEqual(placeholders(file.Strings[pair.Key])), "format mismatch: " + pair.Key);
+                }
+            }
+            return Task.CompletedTask;
+        });
+        await check("Additional languages are discovered with system detection and English fallback", async () =>
+        {
+            var directory = Path.Combine(root, "languages"); Directory.CreateDirectory(directory);
+            foreach (var file in localizer.Languages) File.Copy(file.FilePath, Path.Combine(directory, Path.GetFileName(file.FilePath)));
+            var german = new LanguageFile { Code = "DE", Culture = "de-DE", Name = "Deutsch", Strings = new() { ["ustawienia"] = "Einstellungen" } };
+            await File.WriteAllTextAsync(Path.Combine(directory, "DE.json"), JsonSerializer.Serialize(german));
+            await File.WriteAllTextAsync(Path.Combine(directory, "broken.json"), "{}");
+            try
+            {
+                localizer.Reload(directory);
+                assert(localizer.Languages.Count == 3 && localizer.LoadErrors.Contains("broken.json"), "discovery or validation");
+                assert(localizer.Detect(CultureInfo.GetCultureInfo("de-AT")) == "DE", "regional language detection");
+                assert(localizer.Detect(CultureInfo.GetCultureInfo("ja-JP")) == "EN_US", "unsupported language fallback");
+                localizer.Select("System", CultureInfo.GetCultureInfo("de-DE"));
+                assert(L.T("ustawienia") == "Einstellungen" && L.T("anuluj") == "Cancel", "missing key fallback");
+                await File.WriteAllTextAsync(Path.Combine(directory, "DE.json"), "broken");
+                localizer.Select("DE"); assert(L.T("ustawienia") == "Settings", "edited malformed language crashed selection");
+            }
+            finally { localizer.Reload(); localizer.Select("PL"); }
+        });
+        await check("Touch edges and corner resize clamp without moving opposite edges", () =>
+        {
+            var size = new Size(640, 480);
+            assert(BorderlessFrame.HitTest(size, new Point(630, 250), PointerType.Touch) == WindowEdge.East, "touch edge too small");
+            assert(BorderlessFrame.HitTest(size, new Point(630, 250), PointerType.Mouse) is null, "mouse edge unexpectedly large");
+            assert(BorderlessFrame.HitTest(size, new Point(616, 456), PointerType.Touch) == WindowEdge.SouthEast, "touch corner");
+            assert(BorderlessFrame.HitTest(size, new Point(632, 250), PointerType.Pen) == WindowEdge.East, "pen edge");
+            var resized = BorderlessFrame.Resize(new Rect(100, 100, 640, 480), new Vector(1000, 1000), WindowEdge.NorthWest, new Size(420, 360), new Size(1200, 900));
+            assert(resized.Width == 420 && resized.Height == 360 && resized.Right == 740 && resized.Bottom == 580, "minimum or opposite corner changed");
+            return Task.CompletedTask;
+        });
+        await using var session = HeadlessUnitTestSession.StartNew(typeof(UiTestApp));
+        await check("Touch moves a custom title bar and resizes its corner", () => session.Dispatch(async () =>
+        {
+            var window = new Window { Width = 640, Height = 480, MinWidth = 320, MinHeight = 240 };
+            WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
+            var original = window.Position;
+            using (var touch = window.TouchBegin(new Point(160, 26)))
+            {
+                window.TouchMove(touch, new Point(220, 66));
+                assert(window.Position == original + new PixelPoint(60, 40), "touch titlebar did not move");
+                window.TouchEnd(touch, new Point(160, 26));
+            }
+            using (var touch = window.TouchBegin(new Point(632, 472)))
+            {
+                window.TouchMove(touch, new Point(682, 502));
+                assert(window.Width == 690 && window.Height == 510, "touch corner did not resize");
+                window.TouchEnd(touch, new Point(682, 502));
+            }
+            var position = window.Position;
+            using (var first = window.TouchBegin(new Point(180, 160)))
+            using (var second = window.TouchBegin(new Point(180, 24)))
+            {
+                window.TouchMove(second, new Point(220, 64));
+                assert(window.Position == position, "second finger unexpectedly moved window");
+                window.TouchEnd(second, new Point(220, 64)); window.TouchEnd(first, new Point(180, 160));
+            }
+            using (var touch = window.TouchBegin(new Point(window.Bounds.Width - 24, 24)))
+                window.TouchEnd(touch, new Point(window.Bounds.Width - 24, 24));
+            assert(!window.IsVisible, "touch caption Close was intercepted by resize");
+            return true;
+        }, CancellationToken.None));
+        await check("Small main window keeps caption, add button and scroll viewport inside", () => session.Dispatch(async () =>
+        {
+            var directory = Path.Combine(root, "compact");
+            foreach (var size in new[] { new Size(1280, 740), new Size(853, 500), new Size(640, 480), new Size(420, 360) })
+            {
+                var main = new MainWindow(directory) { Width = size.Width, Height = size.Height }; main.Show(); await Task.Delay(70);
+                assert(main.Classes.Contains("compact") == (size.Width < 900), "responsive navigation");
+                assert(main.FindControl<Border>("Sidebar")!.Padding.Left == (size.Width < 900 ? 8 : 18), "compact styling overridden by local values");
+                foreach (var control in main.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("caption")).Append(main.FindControl<Button>("AddButton")!))
+                {
+                    var rect = control.Bounds; var point = control.TranslatePoint(new Point(), main)!.Value;
+                    assert(point.X >= 0 && point.Y >= 0 && point.X + rect.Width <= main.Bounds.Width + 1 && point.Y + rect.Height <= main.Bounds.Height + 1, $"clipped action at {size}: {control.Name}");
+                }
+                assert(main.FindControl<ScrollViewer>("MainScroll")!.Viewport.Height > 50, "no usable scroll viewport"); main.Close();
+            }
+            return true;
+        }, CancellationToken.None));
+        await check("Small editor keeps Save visible and form scrollable in English", () => session.Dispatch(async () =>
+        {
+            localizer.Select("EN_US"); var owner = new Window(); owner.Show();
+            var editor = new ComputerEditor { Width = 380, Height = 340 }; editor.Show(owner); await Task.Delay(50);
+            var save = editor.FindControl<Button>("SaveButton")!; var point = save.TranslatePoint(new Point(), editor)!.Value;
+            assert(point.X >= 0 && point.X + save.Bounds.Width <= editor.Bounds.Width && point.Y + save.Bounds.Height <= editor.Bounds.Height, "save clipped");
+            var scroll = editor.FindControl<ScrollViewer>("EditorScroll")!; assert(scroll.Extent.Height > scroll.Viewport.Height && scroll.Viewport.Height > 20, "form cannot scroll");
+            assert(scroll.Offset.Y == 0, "new form skipped its first fields");
+            editor.Close(); owner.Close(); localizer.Select("PL"); return true;
+        }, CancellationToken.None));
+        await check("Themes and language persist and live XAML translations update", () => session.Dispatch(async () =>
+        {
+            var settings = new SettingsService(Path.Combine(root, "preferences"));
+            var editor = new ComputerEditor(); editor.Show();
+            await settings.SaveAsync("Light", "EN_US"); await Task.Delay(40);
+            assert(Application.Current!.RequestedThemeVariant == ThemeVariant.Light, "light theme");
+            assert(editor.FindControl<Button>("SaveButton")!.Content?.ToString() == "Save computer", "XAML did not update language");
+            assert(Application.Current.TryFindResource("WindowBrush", ThemeVariant.Light, out var brush) && ((ISolidColorBrush)brush!).Color.R > 200, "light palette not applied");
+            var reloaded = new SettingsService(Path.Combine(root, "preferences")); await reloaded.LoadAsync();
+            assert(reloaded.Settings.Theme == "Light" && reloaded.Settings.Language == "EN_US", "settings not persisted");
+            await settings.SaveAsync("Dark", "PL"); assert(Application.Current.RequestedThemeVariant == ThemeVariant.Dark, "dark theme");
+            assert(editor.FindControl<Button>("SaveButton")!.Content?.ToString() == "Zapisz komputer", "Polish live binding");
+            await settings.SaveAsync("System", "System"); assert(Application.Current.RequestedThemeVariant == ThemeVariant.Default, "OS theme following disabled");
+            editor.Close(); localizer.Select("PL"); return true;
+        }, CancellationToken.None));
+        await check("Settings and information dialogs fit small windows", () => session.Dispatch(async () =>
+        {
+            var owner = new Window(); owner.Show();
+            var settings = new SettingsWindow(new SettingsService(Path.Combine(root, "small-settings"))) { Width = 360, Height = 340 };
+            settings.Show(owner); await Task.Delay(30);
+            var save = settings.FindControl<Button>("SaveSettingsButton")!; var point = save.TranslatePoint(new Point(), settings)!.Value;
+            assert(point.X >= 0 && point.X + save.Bounds.Width <= settings.Bounds.Width && point.Y + save.Bounds.Height <= settings.Bounds.Height, "settings Save clipped");
+            assert(settings.FindControl<SelectableTextBlock>("VersionInfo")!.Text!.Contains("0.2.0"), "version absent"); settings.Close();
+            var info = Dialogs.Info(owner, "Test", string.Join("\n", Enumerable.Repeat("A long activity log entry", 100)));
+            var dialog = owner.OwnedWindows.Single(); dialog.Width = 360; dialog.Height = 340; await Task.Delay(30);
+            var scroll = dialog.GetVisualDescendants().OfType<ScrollViewer>().First();
+            assert(scroll.Extent.Height > scroll.Viewport.Height, "dialog cannot scroll"); dialog.Close(); await info; owner.Close(); return true;
+        }, CancellationToken.None));
+        await check("Corrupt preferences fall back without overwriting personal devices", () => session.Dispatch(async () =>
+        {
+            var directory = Path.Combine(root, "broken-preferences"); Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "settings.json"); await File.WriteAllTextAsync(path, "broken");
+            var settings = new SettingsService(directory); await settings.LoadAsync();
+            assert(settings.Settings.Theme == "System" && settings.LoadWarning is not null && await File.ReadAllTextAsync(path) == "broken", "preferences recovery");
+            return true;
+        }, CancellationToken.None));
+    }
+}
