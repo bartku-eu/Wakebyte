@@ -4,7 +4,7 @@ Klient LAN w C# / .NET 10 z Avalonia UI 12.1.4 i SSH.NET 2026.0.0. Wake-on-LAN, 
 
 ## Bieżąca wersja
 
-0.2.0-dev. Numer wersji i unikalny identyfikator buildu są widoczne w Ustawieniach; wersja jest także w bocznym panelu szerokiego okna. Motyw: Ciemny / Jasny / System. Język: Polski / English / System, z wykrywaniem dodatkowych plików tłumaczeń.
+1.0.0 RTM. Numer wersji i unikalny identyfikator buildu są widoczne w Ustawieniach; wersja jest także w bocznym panelu szerokiego okna. Motyw: Ciemny / Jasny / System. Język: Polski / English / System, z wykrywaniem dodatkowych plików tłumaczeń.
 
 Interfejs przełącza na wąski pasek nawigacji poniżej 900 jednostek szerokości, układa akcje w kolejnych wierszach i przewija zawartość. Minimalne główne okno to 420 × 360 jednostek; wszystkie okna dopasowują się do dostępnego obszaru ekranu i skali systemu. Kafelki urządzeń tworzą elastyczną siatkę (minimalna szerokość 400 jednostek, odstęp 12); na szerokim ekranie mieszczą się 4, 5 lub więcej kolumn. Nazwa i wspólny wiersz statusu hosta/SSH tworzą dwie linie po prawej stronie ikony, bez tła. System jest delikatnym dopiskiem obok adresu IP; na wąskim kafelku przechodzi do kolejnej linii. Liczniki na górze działają jako filtry; aktywny ma zieloną ramkę. Okna mają zieloną ramkę i zaokrąglone rogi, a przewijanie korzysta z cienkiego, zanikającego uchwytu bez strzałek. Przesuwanie belką oraz zmiana rozmiaru krawędziami i dolnym prawym uchwytem obsługują mysz, dotyk i pióro.
 
@@ -30,13 +30,21 @@ GitHub wymaga dostępu do repozytorium i działającego uwierzytelniania Git Cre
 
 Lokalne podpisywanie korzysta z istniejącego certyfikatu Bartku Software w magazynie użytkownika; inny odcisk można ustawić przez `WAKEBYTE_SIGNING_THUMBPRINT`. Klucz prywatny nie jest eksportowany. Na maszynie bez certyfikatu można jawnie użyć `-SkipSigning`. Artefakty GitHub są niepodpisane, bo CI nie otrzymuje prywatnego certyfikatu. Zaufanie Windows do lokalnego certyfikatu na innych komputerach wymaga osobnego sprawdzenia.
 
-Folder wymaga .NET Runtime 10 x64 (`Microsoft.NETCore.App`), nie .NET Framework 4.x. Biblioteki i pliki środowiska są w `lib`, języki w `Lang`, informacje o zależnościach w `LICENSES`. Przenoś cały folder. Ten układ sprawdzono dla wersji framework-dependent; układ self-contained będzie przygotowany i osobno zweryfikowany przy zamówionym Release.
+Folder framework-dependent wymaga .NET Runtime 10 x64 (`Microsoft.NETCore.App`), nie .NET Framework 4.x. Biblioteki i pliki środowiska są w `lib`, języki w `Lang`, informacje o zależnościach w `LICENSES`. Przenoś cały folder.
 
-Nie utworzono teraz Release, wersji self-contained ani paczek Linux. Podstawowa kompilacja źródeł na Windows/Linux:
+Podstawowa kompilacja źródeł na Windows/Linux:
 
 ```text
 dotnet build Wakebyte.csproj -c Debug --no-self-contained
 ```
+
+## Windows RTM
+
+Na wyraźne zamówienie wydania uruchom `scripts/Build-RTM.ps1`. Skrypt wykonuje pełne testy, publikuje i podpisuje dwa foldery Release Windows x64 w `artifacts/RTM-1.0.0`: `Wakebyte-1.0.0-win-x64-framework-dependent` oraz `Wakebyte-1.0.0-win-x64-self-contained`. Nie tworzy lokalnych ZIP-ów ani paczek Linux.
+
+Self-contained zawiera .NET w EXE i nie wymaga instalowania środowiska. Biblioteki natywne są osadzone i automatycznie rozpakowywane przez .NET do katalogu tymczasowego użytkownika. Tłumaczenia pozostają edytowalne w `Lang`. Oba warianty mają licencje, instrukcję `START.txt` i sumy SHA-256. Skrypt sprawdza uruchomienie i trzy cykle maksymalizacji/przywrócenia każdego wariantu, następnie usuwa wygenerowane `bin`, `obj`, cache fixture i poprzedni `current-debug`.
+
+Źródła wydania są synchronizowane z GitHub. Tag `v1.0.0` uruchamia dodatkowo budowanie obu folderów RTM w GitHub Actions (artefakt przez 90 dni). Artefakty CI są niepodpisane; podpisanymi paczkami są foldery utworzone lokalnie. Certyfikat prywatny nie opuszcza komputera.
 
 ## Tłumaczenia
 
@@ -70,9 +78,11 @@ Status „Dostępny” oznacza odpowiedź ICMP lub otwarty port SSH na tym samym
 
 Można wskazać własny interpreter przez `-Python`. Wyniki są w `%LOCALAPPDATA%\Wakebyte-TestRuns`, poza konfiguracją aplikacji. Fixture SSH działa tylko na 127.0.0.1 i nie wykonuje poleceń systemowych. Zakres i wynik: [Tests/RESULTS.md](Tests/RESULTS.md). Następny etap na fizycznym Surface: [TESTY-URZADZENIE.md](TESTY-URZADZENIE.md).
 
+Po porządkowaniu RTM lokalne środowisko testowe Pythona znajduje się w `%LOCALAPPDATA%\Wakebyte-BuildTools\python`, poza źródłami. `Test-Local.ps1` wykrywa je automatycznie, jeśli nie ma projektowego `.venv`. Zależności testowe i ich deklaracja pozostają zachowane.
+
 ## Struktura projektu
 
-`Services` — sieć, SSH, poświadczenia, zapis i ustawienia. `Localization` / `Lang` — tłumaczenia. `Themes` — palety kolorów. Widoki XAML i obsługa okna są w katalogu głównym. `Tests` — fixture i testy integracyjne/UI. `scripts` / `build-support` — budowanie, podpisywanie, licencje i synchronizacja GitHub. `artifacts/current-debug` — jedyny bieżący folder testowy, zastępowany przy kolejnym buildzie.
+`Services` — sieć, SSH, poświadczenia, zapis i ustawienia. `Localization` / `Lang` — tłumaczenia. `Themes` — palety kolorów. Widoki XAML i obsługa okna są w katalogu głównym. `Tests` — fixture i testy integracyjne/UI. `scripts` / `build-support` — budowanie, podpisywanie, licencje i synchronizacja GitHub. `artifacts` — gotowe foldery aplikacji; `current-debug` powstaje tylko przy buildzie deweloperskim.
 
 Przywracanie okna po maksymalizacji zachowuje poprzedni rozmiar i pozycję. Standardowy build sprawdza trzy cykle maksymalizacji/przywrócenia również w rzeczywistym oknie Windows. Kafelki oddzielają nazwę, adres, MAC, system i stan SSH; listy rozwijane mają zaokrąglony wygląd zgodny z motywem.
 

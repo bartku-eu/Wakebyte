@@ -1,6 +1,9 @@
 param([string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) '.venv\Scripts\python.exe'), [switch]$SkipSigning, [switch]$FeaturesOnly)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+if (-not $PSBoundParameters.ContainsKey('Python') -and -not (Test-Path -LiteralPath $Python)) {
+    $Python = Join-Path $env:LOCALAPPDATA 'Wakebyte-BuildTools\python\Scripts\python.exe'
+}
 if (-not (Test-Path -LiteralPath $Python)) { throw 'Create .venv with Python and install Tests/requirements.txt, or pass -Python.' }
 & $Python -c 'import paramiko'
 if ($LASTEXITCODE -ne 0) { throw 'Install Tests/requirements.txt in the selected Python environment.' }

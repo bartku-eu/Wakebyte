@@ -16,7 +16,7 @@ if (-not $SkipSigning) {
     & (Join-Path $PSScriptRoot 'Sign-Local.ps1') -Files @((Join-Path $output 'Wakebyte.exe'), (Join-Path $output 'lib\Wakebyte.dll'))
 }
 @"
-Wakebyte 0.2.0-dev.$stamp — Windows x64 — Debug, framework-dependent
+Wakebyte 1.0.0-dev.$stamp — Windows x64 — Debug, framework-dependent
 Requires .NET Runtime 10 x64 (Microsoft.NETCore.App), not .NET Framework 4.x.
 Start Wakebyte.exe. Keep lib, Lang and LICENSES together with the executable.
 Settings and computers: %LOCALAPPDATA%\Wakebyte. This folder contains no personal configuration.

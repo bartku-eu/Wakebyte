@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$BuildStamp)
+param([Parameter(Mandatory)][string]$BuildStamp, [string]$Version = '1.0.0-dev')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $projectRoot
@@ -11,9 +11,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Git staging failed.' }
     & git diff --cached --check
     if ($LASTEXITCODE -ne 0) { throw 'Fix whitespace errors before upload.' }
-    & git commit --allow-empty -m "Build 0.2.0-dev.$BuildStamp"
+    & git commit --allow-empty -m "Build $Version ($BuildStamp)"
     if ($LASTEXITCODE -ne 0) { throw 'Git commit failed.' }
     & git -c credential.interactive=never push --set-upstream origin main
     if ($LASTEXITCODE -ne 0) { throw 'Build succeeded locally, but GitHub sync failed. The local commit is preserved; retry git push.' }
-    Write-Host 'Sources uploaded. GitHub Actions builds and stores the Windows Debug application without creating a Release.'
+    Write-Host 'Sources uploaded. GitHub Actions stores Windows Debug builds from main and RTM folders from version tags.'
 } finally { Pop-Location }

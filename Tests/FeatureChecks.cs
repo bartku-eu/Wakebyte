@@ -283,7 +283,7 @@ internal static class FeatureChecks
             settings.Show(owner); await Task.Delay(30);
             var save = settings.FindControl<Button>("SaveSettingsButton")!; var point = save.TranslatePoint(new Point(), settings)!.Value;
             assert(point.X >= 0 && point.X + save.Bounds.Width <= settings.Bounds.Width && point.Y + save.Bounds.Height <= settings.Bounds.Height, "settings Save clipped");
-            assert(settings.FindControl<SelectableTextBlock>("VersionInfo")!.Text!.Contains("0.2.0"), "version absent"); settings.Close();
+            assert(settings.FindControl<SelectableTextBlock>("VersionInfo")!.Text!.Contains(BuildInfo.Version), "version absent"); settings.Close();
             var info = Dialogs.Info(owner, "Test", string.Join("\n", Enumerable.Repeat("A long activity log entry", 100)));
             var dialog = owner.OwnedWindows.Single(); dialog.Width = 360; dialog.Height = 340; await Task.Delay(30);
             var scroll = dialog.GetVisualDescendants().OfType<ScrollViewer>().First();
