@@ -7,10 +7,24 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Wakebyte.Services;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using System.Linq;
 namespace Wakebyte;
 
 internal static class Dialogs
 {
+    internal static void CloseOnEscape(Window window, Func<bool>? canClose = null)
+    {
+        window.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            var combo = window.GetVisualDescendants().OfType<ComboBox>().FirstOrDefault(x => x.IsDropDownOpen);
+            if (combo is not null) { combo.IsDropDownOpen = false; e.Handled = true; return; }
+            if (canClose?.Invoke() == false) return;
+            window.Close(); e.Handled = true;
+        };
+    }
     internal static ScrollViewer Scroll(Control content)
     {
         var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -39,7 +53,7 @@ internal static class Dialogs
         var dialog = new Window { Title = title, Width = 620, Height = 420, MinWidth = 320, MinHeight = 260, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var close = new Button { Content = L.T("zamknij"), HorizontalAlignment = HorizontalAlignment.Right }; close.Click += (_, _) => dialog.Close();
         dialog.Content = Layout(new TextBlock { Text = title, FontSize = 23, FontWeight = FontWeight.SemiBold }, Scroll(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 10, 0) }), close);
-        WindowBar.Decorate(dialog); await dialog.ShowDialog(owner);
+        WindowBar.Decorate(dialog); CloseOnEscape(dialog); await dialog.ShowDialog(owner);
     }
 }
 internal sealed class SshLogin : Window

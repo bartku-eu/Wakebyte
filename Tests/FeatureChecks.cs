@@ -81,19 +81,59 @@ internal static class FeatureChecks
             assert(DeviceGridPanel.Columns(2200) == 5 && DeviceGridPanel.Columns(1800) == 4, "large display column count");
             return true;
         }, CancellationToken.None));
-        await check("Device status stays top right until card becomes narrow", () => session.Dispatch(() =>
+        await check("Device connection status combines availability and SSH and notifies changes", () =>
         {
-            var layout = new DeviceCardLayout(); layout.Children.Add(new Border { Height = 60 });
-            var status = new Border { Width = 125, Height = 28 }; layout.Children.Add(status);
-            var details = new TextBlock { Text = "192.168.1.250\nMAC: AA:BB:CC:DD:EE:FF\nSSH: no response" }; Grid.SetRow(details, 1); Grid.SetColumnSpan(details, 2); layout.Children.Add(details);
-            var actions = new WrapPanel { Children = { new Button { Content = "Wake" } } }; Grid.SetRow(actions, 3); Grid.SetColumnSpan(actions, 2); layout.Children.Add(actions);
-            foreach (var width in new[] { 420d, 280d, 480d })
-            {
-                layout.Measure(new Size(width, double.PositiveInfinity)); layout.Arrange(new Rect(0, 0, width, layout.DesiredSize.Height));
-                assert(Grid.GetRow(status) == (width < 300 ? 2 : 0), "wrong status row");
-                assert(width < 300 ? status.Bounds.Y >= details.Bounds.Bottom : status.Bounds.Right >= width - 1, "status position");
-            }
-            return true;
+            var computer = new Computer { Availability = Reachability.Unconfirmed, SshAvailable = false };
+            var notifications = 0; computer.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Computer.ConnectionSummary)) notifications++; };
+            assert(computer.ConnectionSummary == computer.StatusLabel + " | " + computer.StatusDetails, "status not combined");
+            computer.Availability = Reachability.Available; computer.SshAvailable = true; computer.IsBusy = true; computer.Operation = "Testing";
+            assert(notifications == 4 && computer.ConnectionSummary.EndsWith(" | Testing"), "status binding remains stale");
+            return Task.CompletedTask;
+        });
+        await check("Counter tiles filter devices, preserve search, and show selection and hover", () => session.Dispatch(async () =>
+        {
+            var directory = Path.Combine(root, "counter-filters"); var store = new DataStore(directory);
+            await store.WriteAsync("computers.json", Enumerable.Range(1, 3).Select(i => new Computer { Name = "Device " + i, Host = "127.0.0.1", Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", SshEnabled = false }).ToList());
+            var main = new MainWindow(directory) { Height = 800 }; main.Show();
+            for (var i = 0; i < 100 && !main.FindControl<Button>("AddButton")!.IsEnabled; i++) await Task.Delay(20);
+            var list = main.FindControl<ItemsControl>("DeviceList")!; var devices = list.Items.Cast<Computer>().ToArray();
+            devices[0].Availability = Reachability.Available; devices[1].Availability = Reachability.Unconfirmed; devices[2].Availability = Reachability.Unknown;
+            var all = main.FindControl<Button>("AllFilter")!; var online = main.FindControl<Button>("OnlineFilter")!; var offline = main.FindControl<Button>("OfflineFilter")!;
+            all.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            assert(all.Classes.Contains("selected") && list.Items.Count == 3, "all selection");
+            online.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            assert(online.Classes.Contains("selected") && !all.Classes.Contains("selected") && list.Items.Count == 1 && ((Computer)list.Items.Single()!).Online, "online filter");
+            offline.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); assert(list.Items.Count == 2 && offline.Classes.Contains("selected"), "unconfirmed filter");
+            main.FindControl<TextBox>("SearchBox")!.Text = "Device 2"; offline.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); assert(list.Items.Count == 1, "search combined with status");
+            all.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); assert(list.Items.Count == 1 && all.Classes.Contains("selected"), "status click lost search");
+            main.FindControl<TextBox>("SearchBox")!.Text = "";
+            assert(main.GetVisualDescendants().OfType<Button>().Count(x => x.Classes.Contains("counterFilter")) == 3, "redundant filters remain");
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark; await Task.Delay(40);
+            var presenter = offline.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(); var before = ((ISolidColorBrush)presenter.Background!).Color;
+            var center = offline.TranslatePoint(new Point(offline.Bounds.Width / 2, offline.Bounds.Height / 2), main)!.Value;
+            main.MouseMove(center); await Task.Delay(30);
+            assert(((ISolidColorBrush)presenter.Background!).Color != before, "dark filter has no hover highlight");
+            var action = main.GetVisualDescendants().OfType<Button>().First(x => x.Classes.Contains("deviceAction") && x.Content is StackPanel);
+            var summary = main.GetVisualDescendants().OfType<TextBlock>().First(x => x.Classes.Contains("connectionSummary"));
+            assert(summary.Text!.Contains(" | ") && Grid.GetRow(summary) == 1 && summary.GetVisualParent() is DeviceCardLayout, "connection status is not a plain header line");
+            var content = (StackPanel)action.Content!; var offset = content.TranslatePoint(new Point(content.Bounds.Width / 2, content.Bounds.Height / 2), action)!.Value;
+            assert(Math.Abs(offset.X - action.Bounds.Width / 2) <= 1 && Math.Abs(offset.Y - action.Bounds.Height / 2) <= 1, "action content not centered");
+            var icon = content.Children.OfType<Viewbox>().Single(); var text = content.Children.OfType<TextBlock>().Single();
+            assert(Math.Abs(icon.Bounds.Center.Y - text.Bounds.Center.Y) <= 1, "icon/text vertical centers differ");
+            var actionPresenter = action.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(); var actionBefore = ((ISolidColorBrush)actionPresenter.Background!).Color;
+            main.MouseMove(action.TranslatePoint(new Point(action.Bounds.Width / 2, action.Bounds.Height / 2), main)!.Value); await Task.Delay(30);
+            assert(((ISolidColorBrush)actionPresenter.Background!).Color != actionBefore, "dark action has no hover highlight");
+            main.Close(); Application.Current.RequestedThemeVariant = ThemeVariant.Default; return true;
+        }, CancellationToken.None));
+        await check("Escape dismisses settings and activity dialog without saving preferences", () => session.Dispatch(async () =>
+        {
+            var directory = Path.Combine(root, "escape-settings"); var settings = new SettingsWindow(new SettingsService(directory)); settings.Show(); await Task.Delay(30);
+            var combo = settings.FindControl<ComboBox>("ThemeInput")!; combo.Focus(); combo.IsDropDownOpen = true; await Task.Delay(30);
+            settings.KeyPress(Key.Escape, Avalonia.Input.RawInputModifiers.None, PhysicalKey.Escape, null); settings.KeyRelease(Key.Escape, Avalonia.Input.RawInputModifiers.None, PhysicalKey.Escape, null); await Task.Delay(30);
+            assert(settings.IsVisible && !combo.IsDropDownOpen, "first Escape should close dropdown");
+            settings.KeyPress(Key.Escape, Avalonia.Input.RawInputModifiers.None, PhysicalKey.Escape, null); assert(!settings.IsVisible && !File.Exists(Path.Combine(directory, "settings.json")), "Escape saved preferences or left settings open");
+            var owner = new Window(); owner.Show(); var info = Dialogs.Info(owner, "Activity log", "Test history"); var dialog = owner.OwnedWindows.Single(); await Task.Delay(30);
+            dialog.KeyPress(Key.Escape, Avalonia.Input.RawInputModifiers.None, PhysicalKey.Escape, null); await info; assert(!dialog.IsVisible && owner.IsVisible, "Escape closed wrong window"); owner.Close(); return true;
         }, CancellationToken.None));
         await check("Maximize and restore preserve normal dimensions and position repeatedly", () => session.Dispatch(async () =>
         {

@@ -15,6 +15,7 @@ public partial class SettingsWindow : Window
     internal SettingsWindow(SettingsService service)
     {
         this.service = service; InitializeComponent(); BorderlessFrame.Attach(this); QuietScrolling.Attach(SettingsScroll);
+        Dialogs.CloseOnEscape(this, () => SaveSettingsButton.IsEnabled);
         Localizer.Current.Reload();
         var themes = new[] { new SettingChoice("System", L.T("system_automatycznie")), new SettingChoice("Dark", L.T("ciemny")), new SettingChoice("Light", L.T("jasny")) };
         ThemeInput.ItemsSource = themes; ThemeInput.SelectedItem = themes.First(x => x.Code == service.Settings.Theme);

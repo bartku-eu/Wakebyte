@@ -11,6 +11,9 @@
    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#647C78</SolidColorBrush>
    <SolidColorBrush x:Key="SelectionBorderBrush">#647C78</SolidColorBrush>
    <SolidColorBrush x:Key="ControlBrush">#242D37</SolidColorBrush>
+   <SolidColorBrush x:Key="ButtonHoverBrush">#3A5058</SolidColorBrush>
+   <SolidColorBrush x:Key="ButtonPressedBrush">#47665E</SolidColorBrush>
+   <SolidColorBrush x:Key="PrimaryHoverBrush">#9BF2D8</SolidColorBrush>
    <SolidColorBrush x:Key="InputBrush">#151C23</SolidColorBrush>
    <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>
    <SolidColorBrush x:Key="AccentForegroundBrush">#10271F</SolidColorBrush>
@@ -36,6 +39,9 @@
    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#A8C6BB</SolidColorBrush>
    <SolidColorBrush x:Key="SelectionBorderBrush">#A8C6BB</SolidColorBrush>
    <SolidColorBrush x:Key="ControlBrush">#E4EDF2</SolidColorBrush>
+   <SolidColorBrush x:Key="ButtonHoverBrush">#CEE2DC</SolidColorBrush>
+   <SolidColorBrush x:Key="ButtonPressedBrush">#B5D3C7</SolidColorBrush>
+   <SolidColorBrush x:Key="PrimaryHoverBrush">#8BEFCE</SolidColorBrush>
    <SolidColorBrush x:Key="InputBrush">#FFFFFF</SolidColorBrush>
    <SolidColorBrush x:Key="AccentBrush">#6EE7C0</SolidColorBrush>
    <SolidColorBrush x:Key="AccentForegroundBrush">#10271F</SolidColorBrush>

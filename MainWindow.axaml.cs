@@ -98,7 +98,7 @@ public partial class MainWindow : Window
         DeviceList.ItemsSource = matches; EmptyState.IsVisible = matches.Count == 0;
         TotalCount.Text = computers.Count.ToString(); OnlineCount.Text = computers.Count(c => c.Online).ToString(); OfflineCount.Text = computers.Count(c => !c.Online).ToString();
         ResultLabel.Text = L.F("urzadzenia", matches.Count);
-        AllFilter.Classes.Set("primary", filter == "all"); OnlineFilter.Classes.Set("primary", filter == "online"); OfflineFilter.Classes.Set("primary", filter == "offline");
+        AllFilter.Classes.Set("selected", filter == "all"); OnlineFilter.Classes.Set("selected", filter == "online"); OfflineFilter.Classes.Set("selected", filter == "offline");
     }
     private void SearchChanged(object? sender, TextChangedEventArgs e) => Refresh();
     private void AllClick(object? sender, RoutedEventArgs e) { filter = "all"; Refresh(); }
@@ -284,7 +284,7 @@ public partial class MainWindow : Window
         if (args.Contains("--preview-minimum")) { Width = 420; Height = 360; }
         if (args.Contains("--preview-wide")) { Width = 1800; Height = 900; }
         computers.Add(new Computer { Name = "Home server · Debian", Host = "192.168.1.250", Mac = "18:60:24:24:2D:87", System = "Debian", IconId = "server", Availability = Reachability.Available, SshAvailable = true });
-        computers.Add(new Computer { Name = "Workstation", Host = "192.168.1.42", Mac = "AA:BB:CC:DD:EE:FE", System = "Windows" });
+        computers.Add(new Computer { Name = "Workstation", Host = "192.168.1.42", Mac = "AA:BB:CC:DD:EE:FE", System = "Windows", Availability = Reachability.Unconfirmed, SshAvailable = false });
         if (args.Contains("--preview-grid")) for (var i = 3; i <= 10; i++) computers.Add(new Computer { Name = $"LAN device {i}", Host = $"192.168.1.{i + 40}", Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", IconId = i % 2 == 0 ? "nas" : "laptop" });
         Refresh(); AddButton.IsEnabled = true; BannerText.Text = L.T("sterowanie_w_sieci_lan_wake_on_lan_oraz_bezpieczne_polaczenia_ss");
         if (args.Contains("--preview-settings"))

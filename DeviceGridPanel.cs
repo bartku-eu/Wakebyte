@@ -1,7 +1,6 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 
 namespace Wakebyte;
 
@@ -54,19 +53,4 @@ public sealed class DeviceCardLayout : Grid
         RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
     }
 
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        if (Children.Count >= 4)
-        {
-            var status = Children[1];
-            var compact = availableSize.Width < 300;
-            Classes.Set("compact", compact);
-            SetColumnSpan(Children[0], compact ? 2 : 1);
-            SetColumn(status, compact ? 0 : 1); SetRow(status, compact ? 2 : 0); SetColumnSpan(status, compact ? 2 : 1);
-            status.HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-            status.MaxWidth = compact ? double.PositiveInfinity : 155;
-            status.Margin = compact ? new Thickness(0, 12, 0, 0) : new Thickness(12, 0, 0, 0);
-        }
-        return base.MeasureOverride(availableSize);
-    }
 }

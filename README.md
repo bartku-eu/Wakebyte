@@ -6,7 +6,7 @@ Klient LAN w C# / .NET 10 z Avalonia UI 12.1.4 i SSH.NET 2026.0.0. Wake-on-LAN, 
 
 0.2.0-dev. Numer wersji i unikalny identyfikator buildu są widoczne w Ustawieniach; wersja jest także w bocznym panelu szerokiego okna. Motyw: Ciemny / Jasny / System. Język: Polski / English / System, z wykrywaniem dodatkowych plików tłumaczeń.
 
-Interfejs przełącza na wąski pasek nawigacji poniżej 900 jednostek szerokości, układa akcje w kolejnych wierszach i przewija zawartość. Minimalne główne okno to 420 × 360 jednostek; wszystkie okna dopasowują się do dostępnego obszaru ekranu i skali systemu. Kafelki urządzeń tworzą elastyczną siatkę (minimalna szerokość 400 jednostek, odstęp 12); na szerokim ekranie mieszczą się 4, 5 lub więcej kolumn. Status jest w prawym górnym rogu, a dopiero poniżej 334 jednostek szerokości kafelka przechodzi pod dane. Okna mają zieloną ramkę i zaokrąglone rogi, a przewijanie korzysta z cienkiego, zanikającego uchwytu bez strzałek. Przesuwanie belką oraz zmiana rozmiaru krawędziami i dolnym prawym uchwytem obsługują mysz, dotyk i pióro.
+Interfejs przełącza na wąski pasek nawigacji poniżej 900 jednostek szerokości, układa akcje w kolejnych wierszach i przewija zawartość. Minimalne główne okno to 420 × 360 jednostek; wszystkie okna dopasowują się do dostępnego obszaru ekranu i skali systemu. Kafelki urządzeń tworzą elastyczną siatkę (minimalna szerokość 400 jednostek, odstęp 12); na szerokim ekranie mieszczą się 4, 5 lub więcej kolumn. Status dostępności i SSH są razem w jednym wierszu pod nazwą, bez tła. Liczniki na górze działają jako filtry; aktywny ma zieloną ramkę. Okna mają zieloną ramkę i zaokrąglone rogi, a przewijanie korzysta z cienkiego, zanikającego uchwytu bez strzałek. Przesuwanie belką oraz zmiana rozmiaru krawędziami i dolnym prawym uchwytem obsługują mysz, dotyk i pióro.
 
 ## Build i uruchamianie na Windows
 
@@ -75,3 +75,5 @@ Można wskazać własny interpreter przez `-Python`. Wyniki są w `%LOCALAPPDATA
 `Services` — sieć, SSH, poświadczenia, zapis i ustawienia. `Localization` / `Lang` — tłumaczenia. `Themes` — palety kolorów. Widoki XAML i obsługa okna są w katalogu głównym. `Tests` — fixture i testy integracyjne/UI. `scripts` / `build-support` — budowanie, podpisywanie, licencje i synchronizacja GitHub. `artifacts/current-debug` — jedyny bieżący folder testowy, zastępowany przy kolejnym buildzie.
 
 Przywracanie okna po maksymalizacji zachowuje poprzedni rozmiar i pozycję. Standardowy build sprawdza trzy cykle maksymalizacji/przywrócenia również w rzeczywistym oknie Windows. Kafelki oddzielają nazwę, adres, MAC, system i stan SSH; listy rozwijane mają zaokrąglony wygląd zgodny z motywem.
+
+Przyciski mają wyśrodkowane pary ikon wektorowych i napisów oraz widoczne podświetlenie w obu motywach. Esc zamyka dziennik i ustawienia bez zapisywania; otwarta lista rozwijana jest zamykana pierwszym Esc.
