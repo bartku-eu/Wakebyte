@@ -285,7 +285,16 @@ public partial class MainWindow : Window
         if (args.Contains("--preview-wide")) { Width = 1800; Height = 900; }
         computers.Add(new Computer { Name = "Home server · Debian", Host = "192.168.1.250", Mac = "18:60:24:24:2D:87", System = "Debian", IconId = "server", Availability = Reachability.Available, SshAvailable = true });
         computers.Add(new Computer { Name = "Workstation", Host = "192.168.1.42", Mac = "AA:BB:CC:DD:EE:FE", System = "Windows", Availability = Reachability.Unconfirmed, SshAvailable = false });
-        if (args.Contains("--preview-grid")) for (var i = 3; i <= 10; i++) computers.Add(new Computer { Name = $"LAN device {i}", Host = $"192.168.1.{i + 40}", Mac = "AA:BB:CC:DD:EE:FE", System = "Debian", IconId = i % 2 == 0 ? "nas" : "laptop" });
+        if (args.Contains("--preview-grid"))
+        {
+            var demo = new (string Name, string System, string Icon)[]
+            {
+                ("Media server", "Debian", "nas"), ("Office PC", "Windows", "desktop"), ("Living room", "Fedora", "laptop"), ("Backup NAS", "Debian", "nas"),
+                ("Raspberry Pi", "Inny Linux", "mini"), ("Home router", "Inny Linux", "network"), ("Laptop Anna", "Windows", "laptop"), ("Test bench", "Debian", "server")
+            };
+            for (var i = 0; i < demo.Length; i++)
+                computers.Add(new Computer { Name = demo[i].Name, Host = $"192.168.1.{43 + i}", Mac = $"AA:BB:CC:DD:EE:{i + 1:X2}", System = demo[i].System, IconId = demo[i].Icon, Availability = i % 3 == 0 ? Reachability.Unconfirmed : Reachability.Available, SshAvailable = i % 3 != 1 });
+        }
         Refresh(); AddButton.IsEnabled = true; BannerText.Text = L.T("sterowanie_w_sieci_lan_wake_on_lan_oraz_bezpieczne_polaczenia_ss");
         if (args.Contains("--preview-settings"))
             Opened += (_, _) => DispatcherTimer.RunOnce(() => { var dialog = new SettingsWindow(new SettingsService(Path.Combine(Path.GetTempPath(), "Wakebyte-Preview-Settings"))); dialog.Show(this); DispatcherTimer.RunOnce(() => { Capture(dialog, "preview-settings.png"); dialog.Close(); Close(); }, TimeSpan.FromMilliseconds(700)); }, TimeSpan.FromMilliseconds(500));

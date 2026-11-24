@@ -8,6 +8,18 @@ Klient LAN w C# / .NET 10 z Avalonia UI 12.1.4 i SSH.NET 2026.0.0. Wake-on-LAN, 
 
 Interfejs przełącza na wąski pasek nawigacji poniżej 900 jednostek szerokości, układa akcje w kolejnych wierszach i przewija zawartość. Minimalne główne okno to 420 × 360 jednostek; wszystkie okna dopasowują się do dostępnego obszaru ekranu i skali systemu. Kafelki urządzeń tworzą elastyczną siatkę (minimalna szerokość 400 jednostek, odstęp 12); na szerokim ekranie mieszczą się 4, 5 lub więcej kolumn. Nazwa i wspólny wiersz statusu hosta/SSH tworzą dwie linie po prawej stronie ikony, bez tła. System jest delikatnym dopiskiem obok adresu IP; na wąskim kafelku przechodzi do kolejnej linii. Liczniki na górze działają jako filtry; aktywny ma zieloną ramkę. Okna mają zieloną ramkę i zaokrąglone rogi, a przewijanie korzysta z cienkiego, zanikającego uchwytu bez strzałek. Przesuwanie belką oraz zmiana rozmiaru krawędziami i dolnym prawym uchwytem obsługują mysz, dotyk i pióro.
 
+## Zrzuty ekranu
+
+| Okno główne — ciemny | Okno główne — jasny |
+|:--:|:--:|
+| <img src="Documentation/Screenshots/main-dark-pl.png" width="480" alt="Okno główne w ciemnym motywie"> | <img src="Documentation/Screenshots/main-light-pl.png" width="480" alt="Okno główne w jasnym motywie"> |
+
+| Edycja komputera | Ustawienia |
+|:--:|:--:|
+| <img src="Documentation/Screenshots/editor-dark-pl.png" width="480" alt="Formularz edycji komputera"> | <img src="Documentation/Screenshots/settings-dark-pl.png" width="480" alt="Okno ustawień"> |
+
+Więcej widoków — szeroka siatka, wąskie okno i wersja angielska — znajduje się w [Documentation/SCREENSHOTS.md](Documentation/SCREENSHOTS.md). Zrzuty pochodzą z rzeczywistych widoków Avalonii renderowanych w trybie headless (Skia) i nie zawierają danych użytkownika. Można je odtworzyć przez `scripts/Capture-Screenshots.ps1`.
+
 ## Build i uruchamianie na Windows
 
 Jednorazowo przygotuj środowisko testowe (Python 3.12+):

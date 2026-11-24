@@ -6,6 +6,7 @@ using Wakebyte;
 using Wakebyte.Services;
 using Wakebyte.Localization;
 
+if (args.Length > 1 && args[0] == "--screenshots") { await Screenshots.RunAsync(args[1]); return; }
 var root = args[0];
 Localizer.Current.Select("PL");
 var fixture = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root, "server.json"))).RootElement;
