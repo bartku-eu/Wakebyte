@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.ComputerEditor" Title="{loc:Tr Key=konfiguracja_komputera}" Width="600" MinWidth="380" Height="700" MinHeight="340" CanResize="True" WindowStartupLocation="CenterOwner" WindowDecorations="None">
+ <Grid RowDefinitions="48,*"><local:WindowBar/><Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="20,18,20,16">
+  <StackPanel Spacing="6"><TextBlock x:Name="Heading" Text="{loc:Tr Key=dodaj_komputer}" FontSize="25" FontWeight="SemiBold"/><TextBlock Text="{loc:Tr Key=wszystko_czego_potrzebujesz_do_zarzadzania_w_lan}" Classes="muted"/></StackPanel>
+  <ScrollViewer x:Name="EditorScroll" Classes="quiet" Grid.Row="1" Margin="0,16,-14,12" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="10" Margin="0,0,6,0">
+   <TextBlock Text="{loc:Tr Key=podstawowe_informacje}" Classes="muted" FontSize="10"/>
+   <TextBlock Text="{loc:Tr Key=nazwa_komputera}"/><TextBox x:Name="NameInput" PlaceholderText="{loc:Tr Key=np_serwer_domowy}"/>
+   <TextBlock Text="{loc:Tr Key=adres_lan}"/><TextBox x:Name="HostInput" PlaceholderText="192.168.1.20"/>
+   <TextBlock Text="{loc:Tr Key=adres_tailscale_opcjonalnie}"/><TextBox x:Name="FallbackHostInput" PlaceholderText="{loc:Tr Key=np_100_64_0_5_lub_nazwa_tailscale}"/>
+   <TextBlock Text="{loc:Tr Key=system_zdalnego_komputera}"/><ComboBox x:Name="SystemInput" SelectedIndex="-1" PlaceholderText="{loc:Tr Key=wybierz_system_zdalnego_komputera}" SelectionChanged="SystemChanged" HorizontalAlignment="Stretch"><ComboBoxItem Content="Windows"/><ComboBoxItem Content="Fedora"/><ComboBoxItem Content="Debian"/><ComboBoxItem Content="{loc:Tr Key=inny_linux}"/></ComboBox>
+   <TextBlock Text="{loc:Tr Key=ikona_urzadzenia}"/><ListBox x:Name="IconInput" AutoScrollToSelectedItem="False" Height="88" Background="Transparent" BorderThickness="0"><ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="6"/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate x:DataType="local:DeviceIcon"><StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip.Tip="{Binding Label}"><PathIcon Data="{Binding Geometry}" Width="24" Height="24" HorizontalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}"/><TextBlock Text="{Binding Label}" FontSize="10" HorizontalAlignment="Center"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox><TextBlock Text="{loc:Tr Key=wake_on_lan_2}" Classes="muted" FontSize="10" Margin="0,14,0,0"/>
+   <TextBlock Text="{loc:Tr Key=adres_mac}"/><TextBox x:Name="MacInput" PlaceholderText="{loc:Tr Key=aa_bb_cc_dd_ee_ff}"/>
+   <Grid ColumnDefinitions="*,16,100" RowDefinitions="Auto,Auto"><TextBlock Text="{loc:Tr Key=adres_rozgloszeniowy}"/><TextBlock Grid.Column="2" Text="{loc:Tr Key=port_udp}"/><TextBox x:Name="BroadcastInput" Grid.Row="1" Text="255.255.255.255" Margin="0,6,0,0"/><TextBox x:Name="WolPortInput" Grid.Row="1" Grid.Column="2" Text="9" Margin="0,6,0,0"/></Grid>
+   <TextBlock Text="{loc:Tr Key=serwer_posredni_wol}"/><ComboBox x:Name="RelayInput" HorizontalAlignment="Stretch" SelectionChanged="RelayChanged"/>
+   <StackPanel x:Name="RelayCommandPanel" Spacing="6" IsVisible="False"><TextBlock Text="{loc:Tr Key=szablon_polecenia_na_serwerze_posrednim}"/><TextBox x:Name="RelayCommandInput"/><TextBlock Text="{loc:Tr Key=placeholdery_ip_broadcast_port_mac_mozna_uzywac_tylko_tych}" Classes="muted" FontSize="10" TextWrapping="Wrap"/></StackPanel>
+   <TextBlock Text="{loc:Tr Key=polaczenie_ssh_2}" Classes="muted" FontSize="10" Margin="0,14,0,0"/>
+   <CheckBox x:Name="SshEnabledInput" Content="{loc:Tr Key=wlacz_zarzadzanie_przez_ssh}" IsChecked="True" IsCheckedChanged="SshEnabledChanged"/><StackPanel x:Name="SshSettings" Spacing="10">
+   <Grid ColumnDefinitions="*,16,100" RowDefinitions="Auto,Auto"><TextBlock Text="{loc:Tr Key=uzytkownik_opcjonalnie}"/><TextBlock Grid.Column="2" Text="{loc:Tr Key=port_ssh}"/><TextBox x:Name="UserInput" Grid.Row="1" PlaceholderText="{loc:Tr Key=np_admin}" Margin="0,6,0,0"/><TextBox x:Name="SshPortInput" Grid.Row="1" Grid.Column="2" Text="22" Margin="0,6,0,0"/></Grid>
+   <CheckBox x:Name="RememberUserInput" Content="{loc:Tr Key=zapamietaj_nazwe_uzytkownika}"/>
+   <Button x:Name="ForgetCredentialsButton" Content="{loc:Tr Key=usun_zapamietane_dane_logowania}" IsVisible="False" Click="ForgetClick"/>
+   <TextBlock Text="{loc:Tr Key=uwierzytelnianie}"/><ComboBox x:Name="AuthInput" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="AuthChanged"><ComboBoxItem Content="{loc:Tr Key=haslo}"/><ComboBoxItem Content="{loc:Tr Key=klucz_ssh}"/></ComboBox>
+   <StackPanel x:Name="KeyPanel" IsVisible="False" Spacing="8"><TextBlock Text="{loc:Tr Key=sciezka_klucza_prywatnego_na_tym_urzadzeniu}"/><TextBox x:Name="KeyInput" PlaceholderText="{loc:Tr Key=sciezka_do_klucza_ssh}"/><Button Content="{loc:Tr Key=wybierz_plik_klucza}" Click="BrowseClick"/></StackPanel>
+      <TextBlock Text="{loc:Tr Key=limit_czasu_polaczenia_sekundy}"/><TextBox x:Name="TimeoutInput" Text="12"/>
+   <TextBlock Text="{loc:Tr Key=polecenie_wylaczenia}"/><TextBox x:Name="PowerOffCommandInput" PlaceholderText="{loc:Tr Key=np_sudo_poweroff}"/>
+   <TextBlock Text="{loc:Tr Key=polecenie_restartu}"/><TextBox x:Name="RebootCommandInput" PlaceholderText="{loc:Tr Key=np_sudo_reboot}"/>
+   <TextBlock Text="{loc:Tr Key=komendy_ssh_wymagaja_sudo_bez_hasla_lub_bez_sudo}" Classes="muted" TextWrapping="Wrap"/>
+   <StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="TestButton" Content="{loc:Tr Key=testuj_polaczenie_ssh}" Click="TestClick"/><Button x:Name="CancelTestButton" Content="{loc:Tr Key=anuluj_test}" IsVisible="False" Click="CancelTestClick"/></StackPanel>
+   <TextBlock Text="{loc:Tr Key=test_sprawdza_logowanie_i_wykonuje_whoami_nie_wylacza_ani_nie_re}" Classes="muted" TextWrapping="Wrap"/></StackPanel>
+   <TextBlock x:Name="ValidationText" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"/>
+  </StackPanel></ScrollViewer>
+  <Grid Grid.Row="2" ColumnDefinitions="*,Auto,12,Auto"><TextBlock Text="" Classes="muted" FontSize="9" VerticalAlignment="Center"/><Button Grid.Column="1" Content="{loc:Tr Key=anuluj}" Click="CancelClick"/><Button Grid.Column="3" x:Name="SaveButton" Classes="primary" Content="{loc:Tr Key=zapisz_komputer}" Click="SaveClick"/></Grid>
+ </Grid>
+  <StackPanel x:Name="ToastStack" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,24" Spacing="8" MaxWidth="330" ZIndex="20"/>
+</Grid></Window>

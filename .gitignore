@@ -6,6 +6,7 @@ preview*.png
 *.user
 
 artifacts/
+Releases/
 
 .venv/
 *.pfx
@@ -18,3 +19,8 @@ computers.json*
 known-hosts.json*
 activity.json*
 settings.json*
+build-state.lock
+**/__pycache__/
+*.pyc
+core.*
+*.dmp

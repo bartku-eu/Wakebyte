@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Phase Condition="'$(Phase)' == ''">Beta</Phase>
+    <PythonCommand Condition="'$(PythonCommand)' == '' and '$(OS)' == 'Windows_NT'">python</PythonCommand>
+    <PythonCommand Condition="'$(PythonCommand)' == ''">python3</PythonCommand>
+    <Nullable>enable</Nullable><SelfContained>false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\icons\wakebyte_logo.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\localization\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="Lang\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\..\assets\icons\wakebyte_logo.png" Link="wakebyte_logo.png" />
+    <AvaloniaResource Include="..\..\assets\icons\wakebyte_logo.ico" Link="wakebyte_logo.ico" />
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+  </ItemGroup>
+  <Import Project="..\..\tools\build-support\FolderLayout.targets" />
+  <Target Name="AllocateBuildId" BeforeTargets="GetAssemblyVersion">
+    <Exec Condition="'$(BuildId)' == ''" Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/allocate_build_id.py&quot; --phase &quot;$(Phase)&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" ItemName="_BuildIdOutput" />
+    </Exec>
+    <PropertyGroup>
+      <BuildId Condition="'$(BuildId)' == ''">@(_BuildIdOutput)</BuildId>
+      <InformationalVersion Condition="'$(Phase)' == 'RTM'">Version $(Version) Build $(BuildId)</InformationalVersion>
+      <InformationalVersion Condition="'$(Phase)' != 'RTM'">$(Phase) Build $(BuildId)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+</Project>
