@@ -47,18 +47,22 @@ try {
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
     if (Test-Path -LiteralPath $output) { throw "Folder artefaktu już istnieje: $output" }
 
-    & dotnet publish (Join-Path $projectRoot 'src\Wakebyte\Wakebyte.csproj') -c Debug -r win-x64 --self-contained false "/p:BuildId=$BuildId" "/p:Phase=$Phase" -p:WakebyteFolderLayout=true -p:PublishTrimmed=false -p:PublishSingleFile=false -o $stage
+    & dotnet publish (Join-Path $projectRoot 'src\Wakebyte\Wakebyte.csproj') -c Debug -r win-x64 --self-contained false "/p:BuildId=$BuildId" "/p:Phase=$Phase" -p:PublishTrimmed=false -p:PublishSingleFile=false -o $stage
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+    foreach ($required in @('Wakebyte.exe', 'Wakebyte.dll', 'Wakebyte.deps.json', 'Wakebyte.runtimeconfig.json')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw "Flat publish layout is missing $required." }
+    }
+    if (Test-Path -LiteralPath (Join-Path $stage 'lib')) { throw 'Unexpected lib folder in flat publish layout.' }
     & (Join-Path $PSScriptRoot 'Copy-Licenses.ps1') -Destination $stage
     if (-not $SkipSigning) {
-        & (Join-Path $PSScriptRoot 'Sign-Local.ps1') -Files @((Join-Path $stage 'Wakebyte.exe'), (Join-Path $stage 'lib\Wakebyte.dll'))
+        & (Join-Path $PSScriptRoot 'Sign-Local.ps1') -Files @((Join-Path $stage 'Wakebyte.exe'), (Join-Path $stage 'Wakebyte.dll'))
     }
     @"
 Wakebyte $Phase · Build $BuildId — Windows x64 — Debug, framework-dependent
 Build ID: $BuildId
 Phase: $Phase
 Requires .NET Runtime 10 x64 (Microsoft.NETCore.App), not .NET Framework 4.x.
-Start Wakebyte.exe. Keep lib, Lang and LICENSES together with the executable.
+Start Wakebyte.exe. Keep all files in this folder together, including Lang and LICENSES.
 Settings and computers: %LOCALAPPDATA%\Wakebyte. This folder contains no personal configuration.
 Languages: copy Lang/EN_US.json, change code/culture/name and translate strings.
 "@ | Set-Content -LiteralPath (Join-Path $stage 'START.txt') -Encoding utf8

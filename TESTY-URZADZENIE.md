@@ -8,7 +8,7 @@ Aplikacja jest gotowa do tego etapu. Najpierw użyj komputera w tej samej sieci 
 
 - Windows: `.\tools\Build-Local.ps1 -NoSync` tworzy `artifacts\build-<BuildID>\Wakebyte.exe` (Debug, Windows x64, framework-dependent, podpis lokalny jeśli jest certyfikat).
 - Linux/cross: `./tools/build.sh` tworzy `artifacts/build-<BuildID>/Wakebyte.exe` (bez podpisu i bez smoke testu Windows).
-- Build ID `YYMMDDNNN` jest w `build-state.json`, `START.txt` i w UI (`Beta · Build <ID>`). W folderze framework-dependent biblioteki są w `lib`, języki w `Lang`, licencje w `LICENSES`.
+- Build ID `YYMMDDNNN` jest w `build-state.json`, `START.txt` i w UI (`Beta · Build <ID>`). Folder framework-dependent jest płaski: `Wakebyte.exe`, `Wakebyte.dll`, pliki `.deps.json`/`.runtimeconfig.json` i zależności leżą obok siebie, a tłumaczenia w `Lang` i licencje w `LICENSES`; nie ma folderu `lib`.
 - RTM tylko na wyraźne zamówienie: `.\tools\Build-RTM.ps1 -NoSync` → `artifacts\RTM-<wersja>\`. Nie używaj starego folderu `Releases\`.
 
 ## 1. Dodanie urządzenia i zapis

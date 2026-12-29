@@ -30,8 +30,7 @@ public sealed class Localizer
         if (!bindings.TryGetValue(key, out var value)) bindings[key] = value = new LocalizedText(this, key);
         return value;
     }
-    private static string DefaultDirectory => Directory.Exists(Path.Combine(AppContext.BaseDirectory, "Lang"))
-        ? Path.Combine(AppContext.BaseDirectory, "Lang") : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Lang"));
+    private static string DefaultDirectory => Path.Combine(AppContext.BaseDirectory, "Lang");
     public IReadOnlyList<LanguageInfo> Languages { get; private set; } = [];
     public List<string> LoadErrors { get; } = [];
     public string LanguageCode { get; private set; } = "PL";

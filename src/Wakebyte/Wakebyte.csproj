@@ -24,7 +24,6 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
     <PackageReference Include="SSH.NET" Version="2026.0.0" />
   </ItemGroup>
-  <Import Project="..\..\tools\build-support\FolderLayout.targets" />
   <Target Name="AllocateBuildId" BeforeTargets="GetAssemblyVersion">
     <Exec Condition="'$(BuildId)' == ''" Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/allocate_build_id.py&quot; --phase &quot;$(Phase)&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low">
       <Output TaskParameter="ConsoleOutput" ItemName="_BuildIdOutput" />

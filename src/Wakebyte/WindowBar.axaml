@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" x:Class="Wakebyte.WindowBar" Height="48">
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" x:Class="Wakebyte.WindowBar" Height="36">
  <Border Background="{DynamicResource SidebarBrush}" PointerPressed="DragPressed" DoubleTapped="BarDoubleTapped">
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="0">
    <Button Classes="caption minimize" Click="MinimizeClick" ToolTip.Tip="{loc:Tr Key=minimalizuj}" AutomationProperties.Name="{loc:Tr Key=minimalizuj}">

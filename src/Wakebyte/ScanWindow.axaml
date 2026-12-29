@@ -1,5 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.ScanWindow" Title="{loc:Tr Key=skanowanie_sieci_lan}" Width="760" Height="600" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterOwner" WindowDecorations="None">
- <Grid RowDefinitions="48,*">
+ <Grid RowDefinitions="36,*">
   <local:WindowBar/>
   <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="20,10,20,12">
    <StackPanel Spacing="2">

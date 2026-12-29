@@ -687,6 +687,8 @@ Interface: 192.168.1.20 --- 0x7
             for (var i = 0; i < 100 && (!main.FindControl<Button>("AddButton")!.IsEnabled || main.FindControl<ItemsControl>("DeviceList")!.Items.Count == 0); i++) await Task.Delay(20);
             await Task.Delay(80);
             var card = main.GetVisualDescendants().OfType<Border>().First(x => x.Classes.Contains("deviceCard"));
+            assert(card.Padding == new Thickness(16, 12) && card.CornerRadius == new CornerRadius(4), $"device card padding/corners: {card.Padding}, {card.CornerRadius}");
+            assert(main.FindControl<TextBox>("SearchBox")!.CornerRadius == new CornerRadius(4), "text field corners are not 4 DIP");
             var buttons = card.GetVisualDescendants().OfType<Button>().ToList();
             assert(!buttons.Any(x => x.Content is TextBlock { Text: "⋯" } || x.ContextMenu is not null), "legacy card menu remains");
             var edit = buttons.Single(x => x.Classes.Contains("deviceIcon") && !x.Classes.Contains("danger"));
@@ -721,6 +723,7 @@ Interface: 192.168.1.20 --- 0x7
             for (var i = 0; i < 100 && (!narrow.FindControl<Button>("AddButton")!.IsEnabled || narrow.FindControl<ItemsControl>("DeviceList")!.Items.Count == 0); i++) await Task.Delay(20);
             await Task.Delay(100);
             var narrowCard = narrow.GetVisualDescendants().OfType<Border>().First(x => x.Classes.Contains("deviceCard"));
+            assert(narrowCard.Padding == new Thickness(16, 12) && narrowCard.CornerRadius.TopLeft == 4, "narrow device card padding/corners");
             var narrowActions = narrowCard.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("deviceAction")).OrderBy(x => x.TranslatePoint(new Point(), narrowCard)!.Value.X).ToList();
             assert(narrowActions.Count == 4, "narrow card actions missing");
             var narrowLeft = narrowActions[0].TranslatePoint(new Point(), narrowCard)!.Value; var narrowRight = narrowActions[^1].TranslatePoint(new Point(narrowActions[^1].Bounds.Width, 0), narrowCard)!.Value.X;

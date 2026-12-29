@@ -44,6 +44,17 @@ internal static class BorderlessFrame
         PointerType.Touch => primary,
         _ => false
     };
+    internal static bool SupportsHoverCursor(PointerType type) => type is PointerType.Mouse or PointerType.Pen;
+    internal static StandardCursorType? CursorKindFor(WindowEdge? edge) => edge switch
+    {
+        WindowEdge.North or WindowEdge.South => StandardCursorType.SizeNorthSouth,
+        WindowEdge.East or WindowEdge.West => StandardCursorType.SizeWestEast,
+        WindowEdge.NorthWest => StandardCursorType.TopLeftCorner,
+        WindowEdge.NorthEast => StandardCursorType.TopRightCorner,
+        WindowEdge.SouthWest => StandardCursorType.BottomLeftCorner,
+        WindowEdge.SouthEast => StandardCursorType.BottomRightCorner,
+        _ => null
+    };
     internal static Rect Resize(Rect start, Vector delta, WindowEdge edge, Size minimum, Size maximum)
     {
         var left = edge is WindowEdge.West or WindowEdge.NorthWest or WindowEdge.SouthWest;
@@ -151,9 +162,9 @@ internal static class BorderlessFrame
             frame.Bind(Border.BorderBrushProperty, frame.GetResourceObservable("AccentBrush"));
             void UpdateCorners()
             {
-                var radius = window.WindowState == WindowState.Maximized ? 0 : 14;
+                var radius = 0;
                 frame.CornerRadius = new CornerRadius(radius);
-                layout.Clip = new RectangleGeometry { Rect = new Rect(layout.Bounds.Size), RadiusX = Math.Max(0, radius - 1), RadiusY = Math.Max(0, radius - 1) };
+                layout.Clip = new RectangleGeometry { Rect = new Rect(layout.Bounds.Size), RadiusX = radius, RadiusY = radius };
                 grip.IsVisible = window.WindowState == WindowState.Normal;
             }
             layout.SizeChanged += (_, _) => UpdateCorners();
@@ -195,21 +206,33 @@ internal static class BorderlessFrame
                 var delta = new Vector((current.X - origin.X) / window.RenderScaling, (current.Y - origin.Y) / window.RenderScaling);
                 var result = edge is {} resizeEdge ? Resize(start, delta, resizeEdge, new Size(window.MinWidth, window.MinHeight), new Size(window.MaxWidth, window.MaxHeight)) : start.Translate(delta);
                 window.Position = new PixelPoint((int)Math.Round(result.X * window.RenderScaling), (int)Math.Round(result.Y * window.RenderScaling));
-                if (edge is not null) { window.Width = result.Width; window.Height = result.Height; }
+                if (edge is not null) { window.Width = result.Width; window.Height = result.Height; window.Cursor = CursorFor(edge); }
                 e.Handled = true; return;
             }
-            if (e.Pointer.Type != PointerType.Mouse) return;
-            window.Cursor = window.CanResize && window.WindowState == WindowState.Normal ? HitTest(window.Bounds.Size, e.GetPosition(window), PointerType.Mouse) switch {
-                WindowEdge.North or WindowEdge.South => VerticalCursor,
-                WindowEdge.East or WindowEdge.West => HorizontalCursor,
-                WindowEdge.NorthWest => NorthWestCursor, WindowEdge.NorthEast => NorthEastCursor,
-                WindowEdge.SouthWest => SouthWestCursor, WindowEdge.SouthEast => SouthEastCursor, _ => null
-            } : null;
+            UpdateHoverCursor(e.Pointer.Type, e.GetPosition(window));
         }
         private void Released(object? sender, PointerReleasedEventArgs e)
         {
             if (pointer != e.Pointer) return;
+            var type = e.Pointer.Type; var position = e.GetPosition(window);
             pointer = null; captureTarget = null; e.Pointer.Capture(null); e.Handled = true;
+            UpdateHoverCursor(type, position);
         }
+        private void UpdateHoverCursor(PointerType type, Point position)
+        {
+            if (!SupportsHoverCursor(type)) return;
+            window.Cursor = window.CanResize && window.WindowState == WindowState.Normal
+                ? CursorFor(HitTest(window.Bounds.Size, position, type)) : null;
+        }
+        private static Cursor? CursorFor(WindowEdge? edge) => CursorKindFor(edge) switch
+        {
+            StandardCursorType.SizeNorthSouth => VerticalCursor,
+            StandardCursorType.SizeWestEast => HorizontalCursor,
+            StandardCursorType.TopLeftCorner => NorthWestCursor,
+            StandardCursorType.TopRightCorner => NorthEastCursor,
+            StandardCursorType.BottomLeftCorner => SouthWestCursor,
+            StandardCursorType.BottomRightCorner => SouthEastCursor,
+            _ => null
+        };
     }
 }

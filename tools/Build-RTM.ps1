@@ -39,7 +39,7 @@ foreach ($variant in @('framework-dependent', 'self-contained')) {
     if ($selfContained) {
         $publishArguments += @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true')
     } else {
-        $publishArguments += @('-p:WakebyteFolderLayout=true', '-p:PublishSingleFile=false')
+        $publishArguments += @('-p:PublishSingleFile=false')
     }
     & dotnet @publishArguments
     if ($LASTEXITCODE -ne 0) { throw "Publish failed: $variant" }
@@ -56,16 +56,22 @@ foreach ($variant in @('framework-dependent', 'self-contained')) {
             Copy-Item -LiteralPath (Join-Path $runtimeDirectory $notice) -Destination (Join-Path $output "LICENSES\dotnet-$notice")
         }
     }
+    if (-not $selfContained) {
+        foreach ($required in @('Wakebyte.exe', 'Wakebyte.dll', 'Wakebyte.deps.json', 'Wakebyte.runtimeconfig.json')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $output $required))) { throw "Flat publish layout is missing $required." }
+        }
+        if (Test-Path -LiteralPath (Join-Path $output 'lib')) { throw 'Unexpected lib folder in flat publish layout.' }
+    }
     if (-not $SkipSigning) {
         $signFiles = @((Join-Path $output 'Wakebyte.exe'))
-        if (-not $selfContained) { $signFiles += Join-Path $output 'lib\Wakebyte.dll' }
+        if (-not $selfContained) { $signFiles += Join-Path $output 'Wakebyte.dll' }
         & (Join-Path $PSScriptRoot 'Sign-Local.ps1') -Files $signFiles
     }
     $requirement = if ($selfContained) { 'Includes .NET 10. No separate .NET installation required. Native libraries extract automatically to the user temporary directory.' } else { 'Requires .NET Runtime 10 x64 (Microsoft.NETCore.App), not .NET Framework 4.x.' }
     @"
 Wakebyte $version RTM | Windows 11 x64 | Release | $variant | Build $BuildId
 $requirement
-Start Wakebyte.exe. Copy this entire folder, including Lang, LICENSES and lib (where present).
+Start Wakebyte.exe. Copy this entire folder, including Lang and LICENSES.
 Personal settings and computers are stored separately in %LOCALAPPDATA%\Wakebyte.
 Local signing certificate: Bartku Software. Trust on another device depends on its Windows certificate configuration.
 "@ | Set-Content -LiteralPath (Join-Path $output 'START.txt') -Encoding utf8

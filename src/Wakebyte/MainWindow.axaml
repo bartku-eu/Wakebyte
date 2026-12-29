@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1160" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" WindowDecorations="None">
  <Window.Styles>
   <Style Selector="Border#Sidebar"><Setter Property="Padding" Value="18,20,18,22"/></Style>
-  <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,72,26,16"/></Style>
+  <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,60,26,16"/></Style>
   <Style Selector="StackPanel#Navigation"><Setter Property="Margin" Value="0,36,0,0"/></Style>
   <Style Selector="Image#BrandImage"><Setter Property="Width" Value="56"/></Style>
   <Style Selector="ScrollViewer#MainScroll"><Setter Property="Margin" Value="0,20,-20,12"/></Style>
@@ -11,7 +11,7 @@
   <Style Selector="Window.compact TextBlock.navLabel"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Window.compact TextBlock#BrandText"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Window.compact StackPanel#SidebarFooter"><Setter Property="IsVisible" Value="False"/></Style>
-  <Style Selector="Window.compact Grid#MainArea"><Setter Property="Margin" Value="16,66,16,12"/></Style>
+  <Style Selector="Window.compact Grid#MainArea"><Setter Property="Margin" Value="16,54,16,12"/></Style>
   <Style Selector="Window.compact StackPanel#Navigation"><Setter Property="Margin" Value="0,24,0,0"/></Style>
   <Style Selector="Window.compact Image#BrandImage"><Setter Property="Width" Value="48"/></Style>
   <Style Selector="Window.compact Button.nav"><Setter Property="Padding" Value="10,10"/></Style>
@@ -58,9 +58,9 @@
      <Button x:Name="OfflineFilter" Grid.Column="4" Classes="counterFilter" Click="OfflineClick" AutomationProperties.Name="{loc:Tr Key=niepotwierdzone}"><Grid RowDefinitions="28,Auto"><TextBlock Text="{loc:Tr Key=niepotwierdzone}" Classes="muted" FontSize="10" TextAlignment="Center" VerticalAlignment="Center"/><TextBlock Grid.Row="1" Margin="0,2,0,0" x:Name="OfflineCount" Text="0" FontSize="26" FontWeight="SemiBold" TextAlignment="Center"/></Grid></Button>
     </Grid>
     <ItemsControl x:Name="DeviceList"><ItemsControl.ItemsPanel><ItemsPanelTemplate><local:DeviceGridPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="local:Computer">
-     <Border Classes="panel deviceCard" Padding="16"><local:DeviceCardLayout>
+     <Border Classes="panel deviceCard" Padding="16,12"><local:DeviceCardLayout>
       <Grid ColumnDefinitions="42,*,Auto" Grid.ColumnSpan="2">
-       <Border Width="32" Height="32" Background="{DynamicResource IconBackgroundBrush}" CornerRadius="8" VerticalAlignment="Center"><PathIcon Data="{Binding IconGeometry}" Foreground="{DynamicResource AccentTextBrush}" Width="22" Height="22"/></Border>
+       <Border Width="32" Height="32" Background="{DynamicResource IconBackgroundBrush}" CornerRadius="4" VerticalAlignment="Center"><PathIcon Data="{Binding IconGeometry}" Foreground="{DynamicResource AccentTextBrush}" Width="22" Height="22"/></Border>
        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Classes="deviceName" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="{Binding ConnectionSummary}" Classes="muted connectionSummary" FontSize="11"/></StackPanel>
        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top" Margin="8,0,0,0">
         <Button Classes="deviceIcon" Tag="{Binding}" Click="EditClick" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{loc:Tr Key=edytuj_komputer}" AutomationProperties.Name="{loc:Tr Key=edytuj_komputer}"><Canvas Width="16" Height="16"><Path Data="M3,11 L11,3 L13,5 L5,13 H3 Z M9,5 L11,7" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/></Canvas></Button>
@@ -72,7 +72,7 @@
        <TextBlock Text="MAC" Classes="muted" FontSize="10" Margin="0,2,6,2" VerticalAlignment="Center"/>
        <TextBlock Text="{Binding Mac}" Classes="muted" FontSize="11" Margin="0,0,16,2" VerticalAlignment="Center"/>
        <TextBlock Text="{Binding SystemLabel}" Classes="muted deviceSystem" FontSize="12" Margin="0,0,10,2" VerticalAlignment="Center"/>
-       <Border IsVisible="{Binding HasActiveRouteTag}" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="5,1" Margin="0,0,0,2" VerticalAlignment="Center">
+       <Border IsVisible="{Binding HasActiveRouteTag}" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="0,0,0,2" VerticalAlignment="Center">
         <TextBlock Text="{Binding ActiveRouteTag}" Foreground="{DynamicResource AccentTextBrush}" FontSize="9" FontWeight="SemiBold" TextWrapping="NoWrap"/>
        </Border>
       </WrapPanel>

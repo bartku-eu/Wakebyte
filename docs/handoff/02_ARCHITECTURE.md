@@ -12,7 +12,7 @@ Import/eksport: `DeviceTransferService` czyta/zapisuje `wakebyte.devices` v1 ato
 
 ## Warstwy
 
-- Model/UI: `Computer` (w tym `FallbackHost`, `RelayHostId`, `RelayCommand`, `PowerOffCommand`, `RebootCommand`, runtime `[JsonIgnore]` w tym `IsChecking`/`ActiveRouteTag`), `Reachability`, XAML i code-behind. `MainWindow` przełącza strony komputerów/dziennika/ustawień; dolny rząd akcji kafelka używa siatki `*,8,*,8,*,8,*` i `Viewbox` DownOnly do responsywnego skalowania zawartości; `BorderlessFrame` obsługuje mysz, dotyk i rysik Surface Pen (pen bez wymogu `IsPrimary`, capture pointera, handler tunelowy `handledEventsToo`).
+- Model/UI: `Computer` (w tym `FallbackHost`, `RelayHostId`, `RelayCommand`, `PowerOffCommand`, `RebootCommand`, runtime `[JsonIgnore]` w tym `IsChecking`/`ActiveRouteTag`), `Reachability`, XAML i code-behind. `MainWindow` przełącza strony komputerów/dziennika/ustawień; dolny rząd akcji kafelka używa siatki `*,8,*,8,*,8,*` i `Viewbox` DownOnly do responsywnego skalowania zawartości; `BorderlessFrame` obsługuje mysz, dotyk i rysik Surface Pen (pen bez wymogu `IsPrimary`, capture pointera, handler tunelowy `handledEventsToo`, kursor zmiany rozmiaru także przy hover rysika nad krawędzią/narożnikiem).
 - Persistence: `DataStore`, JSON, plik tymczasowy, backup `.bak` i fail-closed recovery; `DeviceTransferService`.
 - Network: `WakeOnLan`, `LocalNetworks`, `WakeRouteResolver`, `NetworkProbe`, `NetworkScanner`, `DeviceValidation`.
 - Remote: `SshService`, `SshWorkflow`, `RelayCommandResolver`, `RemoteCommands`, `KnownHosts`.
@@ -43,5 +43,5 @@ Import/eksport: `DeviceTransferService` czyta/zapisuje `wakebyte.devices` v1 ato
 - `WakeRouteResolver` dla urządzenia bez relay i znanego adresu poza lokalną podsiecią zwraca `Unavailable`; nie należy wtedy udawać bezpośredniej wysyłki.
 - Po uszkodzeniu obu kopii `DataStore` nie nadpisuje danych automatycznie.
 - `Copy-Licenses.ps1` czyta `src/Wakebyte/obj/project.assets.json` po restore/publish.
-- Layout `lib`/`Lang` zależy od `tools/build-support/FolderLayout.targets`; po zmianie publikacji trzeba uruchomić EXE na Windows.
+- Publikacja framework-dependent jest płaska: `Wakebyte.exe`, `Wakebyte.dll`, pliki `.deps.json`/`.runtimeconfig.json` i zależności leżą obok siebie; nie ma `lib/`. `Localizer` ładuje `Lang` z `AppContext.BaseDirectory/Lang`, bez fallbacku `../Lang`. Po zmianie publikacji trzeba uruchomić EXE na Windows.
 - Certyfikat lokalny nie jest dostępny na CI. [DO WERYFIKACJI] Zaufanie podpisu na komputerach docelowych.

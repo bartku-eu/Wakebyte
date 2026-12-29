@@ -67,8 +67,10 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 ## 5. UI and visual specification
 
 ### 5.1 Overall UI direction
-- Ciemny/Jasny/System, ciemny jako domyślny wybór; zielony akcent, własna belka/ramka i zaokrąglone rogi okien.
+- Ciemny/Jasny/System, ciemny jako domyślny wybór; zielony akcent, własna belka 36 DIP i ramka okien o prostokątnych narożnikach 0 DIP.
+- Karty, panele, przyciski, pola tekstowe, listy rozwijane i elementy list mają promień 4 DIP; karty urządzeń używają paddingu 16/12 DIP (poziomo 16, pionowo 12). Plakietki tras mają promień 3 DIP, a pasek przewijania pozostaje cienkim, zaokrąglonym uchwytem.
 - Kafelki urządzeń: ikona, nazwa, wspólny wiersz statusu hosta/SSH, adres LAN, MAC, system i plakietka aktywnej trasy `LAN`/`TAILSCALE` oraz akcje.
+- Siatka urządzeń: minimalna szerokość kafelka 300 DIP, stały odstęp 12 DIP, automatyczna wysokość wiersza i równanie kafelków w rzędzie.
 - Prawy górny róg kafelka: ikonowe przyciski edycji i usunięcia. Dolny rząd tworzą cztery równe, responsywne przyciski wypełniające całą szerokość od lewej do prawej: Wybudź, Restart, Wyłącz, Testuj (stałe odstępy 8 px, bez pustej przerwy przed Testuj); zawartość przycisków skaluje się na wąskim kafelku (`Viewbox` DownOnly), pozostając w jednym rzędzie.
 - System jest delikatnym dopiskiem obok IP, MAC i plakietki trasy, zawijanym na wąskim kafelku; po najechaniu na adres widać aktywny endpoint.
 - Pole wyszukiwania jest na górze strony komputerów (w miejscu usuniętego zielonego panelu informacyjnego), a pod nim drobna etykieta liczby wyników; wyszukiwanie obejmuje nazwę, host, adres zapasowy, MAC i nazwę serwera pośredniego.
@@ -93,13 +95,15 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - Dialogi mieszczą się na małych ekranach i mają przewijaną treść; przyciski akcji pozostają dostępne.
 
 ### 5.5 UI interactions
-- Przesuwanie belką/logo, zmiana rozmiaru krawędziami i narożnikiem dla myszy, dotyku i rysika Surface Pen (pióro nie wymaga `IsPrimary`, własny capture pointera, większa strefa chwytu pióra), maksymalizacja/przywracanie zachowuje rozmiar i pozycję.
+- Przesuwanie belką/logo, zmiana rozmiaru krawędziami i narożnikiem dla myszy, dotyku i rysika Surface Pen (pióro nie wymaga `IsPrimary`, własny capture pointera, większa strefa chwytu pióra); najechanie kursorem lub rysikiem na krawędź/narożnik pokazuje kursor zmiany rozmiaru. Maksymalizacja/przywracanie zachowuje rozmiar i pozycję.
 - Minimalne okno główne: 420 × 360 DIP; początkowe 1160 × 740 DIP.
 
 ### 5.6 Project-specific design exceptions
 - **Minimum 420 × 360 DIP** zamiast baseline 640 × 420 — małe ekrany i Surface Go 2.
 - **Początkowe 1160 × 740 DIP** zamiast 1000 × 680.
-- **Belka 48 DIP** zamiast 40.
+- **Belka 36 DIP** zamiast 40.
+- **Narożniki okien i dialogów 0 DIP** (prostokątne) zamiast zaokrąglonych.
+- **Karty, panele i kontrolki 4 DIP** zamiast baseline 10 DIP (kontrolki zamiast domyślnych 6–8 DIP); plakietki 3 DIP.
 - **Tytuły stron 26/25 DIP** zamiast 22.
 - **Ikony kafelków 24 DIP**; pasek boczny poniżej 900 DIP tylko ikonowy, z zachowaniem pełnego trybu na szerszym oknie.
 - Uzasadnienie: czytelność na Surface Go 2 przy 150% skali i obsługa dotyku/pióra; odchylenia są celowe i spójne w całej aplikacji.
@@ -131,7 +135,7 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - Testy: `tests/Wakebyte.Checks` (konsolowy runner, fixture Paramiko `ssh_fixture.py`, Avalonia.Headless ze Skia).
 - Warstwy: model/UI, `DataStore`/JSON, sieć (`NetworkProbe`, `LocalNetworks`, `NetworkScanner`, `WakeOnLan`), SSH/relay (`SshService`, `SshWorkflow`, `KnownHosts`, `RelayCommandResolver`), sekrety (`CredentialVault`), lokalizacja/ustawienia.
 - Build identity: `tools/allocate_build_id.py`, `build-state.json`, MSBuild target `AllocateBuildId` w `Wakebyte.csproj`, `BuildInfo`.
-- `src/Wakebyte/Wakebyte.csproj` importuje `tools/build-support/FolderLayout.targets`; publikacja framework-dependent używa layoutu `lib`/`Lang`/`LICENSES` (EXE w root).
+- `src/Wakebyte/Wakebyte.csproj` używa standardowej płaskiej publikacji framework-dependent: `Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json` i zależności leżą obok EXE; nie ma folderu `lib`. `Lang/` i `LICENSES/` pozostają zasobami obok EXE, a `Localizer` ładuje tłumaczenia wyłącznie z `Path.Combine(AppContext.BaseDirectory, "Lang")`.
 
 ## 10. Platforms and deployment
 

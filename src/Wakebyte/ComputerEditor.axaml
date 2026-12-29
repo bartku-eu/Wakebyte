@@ -1,5 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.ComputerEditor" Title="{loc:Tr Key=konfiguracja_komputera}" Width="600" MinWidth="380" Height="700" MinHeight="340" CanResize="True" WindowStartupLocation="CenterOwner" WindowDecorations="None">
- <Grid RowDefinitions="48,*"><local:WindowBar/><Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="20,18,20,16">
+ <Grid RowDefinitions="36,*"><local:WindowBar/><Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="20,18,20,16">
   <StackPanel Spacing="6"><TextBlock x:Name="Heading" Text="{loc:Tr Key=dodaj_komputer}" FontSize="25" FontWeight="SemiBold"/><TextBlock Text="{loc:Tr Key=wszystko_czego_potrzebujesz_do_zarzadzania_w_lan}" Classes="muted"/></StackPanel>
   <ScrollViewer x:Name="EditorScroll" Classes="quiet" Grid.Row="1" Margin="0,16,-14,12" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="10" Margin="0,0,6,0">
    <TextBlock Text="{loc:Tr Key=podstawowe_informacje}" Classes="muted" FontSize="10"/>

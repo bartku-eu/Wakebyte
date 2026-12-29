@@ -6,7 +6,7 @@ namespace Wakebyte;
 
 public sealed class DeviceGridPanel : Panel
 {
-    internal const double MinimumCardWidth = 400;
+    internal const double MinimumCardWidth = 300;
     internal const double Gap = 12;
     internal static int Columns(double width) => Math.Max(1, (int)Math.Floor((width + Gap) / (MinimumCardWidth + Gap)));
 

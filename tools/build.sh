@@ -18,12 +18,24 @@ rm -rf "$STAGE"
 set +e
 dotnet publish "$ROOT/src/Wakebyte/Wakebyte.csproj" \
   -c "$CONFIGURATION" -r win-x64 --self-contained false \
-  -p:WakebyteFolderLayout=true -p:PublishTrimmed=false -p:PublishSingleFile=false \
+  -p:PublishTrimmed=false -p:PublishSingleFile=false \
   "/p:BuildId=$BUILD_ID" "/p:Phase=$PHASE" -o "$STAGE" 2>&1 | tee "$LOG"
 RESULT="${PIPESTATUS[0]}"
 set -e
 
-if [ "$RESULT" -eq 0 ] && [ -f "$STAGE/Wakebyte.exe" ]; then
+if [ "$RESULT" -eq 0 ]; then
+  for required in Wakebyte.exe Wakebyte.dll Wakebyte.deps.json Wakebyte.runtimeconfig.json Lang/PL.json Lang/EN_US.json; do
+    if [ ! -f "$STAGE/$required" ]; then
+      echo "Flat publish layout is missing $required" >&2
+      RESULT=1
+    fi
+  done
+  if [ -d "$STAGE/lib" ]; then
+    echo "Unexpected lib folder in flat publish layout" >&2
+    RESULT=1
+  fi
+fi
+if [ "$RESULT" -eq 0 ]; then
   if command -v pwsh >/dev/null 2>&1 && [ -f "$ROOT/tools/Copy-Licenses.ps1" ]; then
     pwsh -NoProfile -File "$ROOT/tools/Copy-Licenses.ps1" -Destination "$STAGE" >>"$LOG" 2>&1 || echo "Warning: could not copy licenses (see $LOG)" >&2
   fi
@@ -32,7 +44,7 @@ Wakebyte $PHASE · Build $BUILD_ID — Windows 11 x64 — $CONFIGURATION, framew
 Build ID: $BUILD_ID
 Phase: $PHASE
 Requires .NET Runtime 10 x64 (Microsoft.NETCore.App), not .NET Framework 4.x.
-Start Wakebyte.exe. Keep lib, Lang and LICENSES together with the executable.
+Start Wakebyte.exe. Keep all files in this folder together, including Lang and LICENSES.
 Settings and computers: %LOCALAPPDATA%\\Wakebyte. This folder contains no personal configuration.
 Languages: copy Lang/EN_US.json, change code/culture/name and translate strings.
 EOF

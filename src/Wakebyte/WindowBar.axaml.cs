@@ -24,7 +24,7 @@ public partial class WindowBar : UserControl
     internal static void Decorate(Window window)
     {
         var content = window.Content; window.Content = null;
-        var layout = new Grid { RowDefinitions = new RowDefinitions("48,*") };
+        var layout = new Grid { RowDefinitions = new RowDefinitions("36,*") };
         layout.Children.Add(new WindowBar());
         var presenter = new ContentControl { Content = content, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
         Grid.SetRow(presenter, 1); layout.Children.Add(presenter);

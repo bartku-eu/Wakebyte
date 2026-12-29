@@ -20,6 +20,7 @@ internal static class FeatureChecks
         var localizer = Localizer.Current;
         await check("Language files have matching keys and format placeholders", () =>
         {
+            assert(localizer.Languages.Count > 0 && localizer.Languages.All(x => Path.GetDirectoryName(x.FilePath) == Path.Combine(AppContext.BaseDirectory, "Lang")), "default language directory is not next to the executable");
             var files = localizer.Languages.Select(x => JsonSerializer.Deserialize<LanguageFile>(File.ReadAllText(x.FilePath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!).ToArray();
             var english = files.Single(x => x.Code == "EN_US");
             foreach (var file in files)
@@ -62,6 +63,8 @@ internal static class FeatureChecks
             assert(BorderlessFrame.HitTest(size, new Point(632, 250), PointerType.Pen) == WindowEdge.East, "pen edge");
             assert(BorderlessFrame.AllowsPointer(PointerType.Pen, false, false, false, false), "pen rejected when IsPrimary is false");
             assert(!BorderlessFrame.AllowsPointer(PointerType.Pen, true, true, false, true) && !BorderlessFrame.AllowsPointer(PointerType.Pen, true, false, true, true), "pen right/eraser accepted");
+            assert(BorderlessFrame.SupportsHoverCursor(PointerType.Pen) && BorderlessFrame.SupportsHoverCursor(PointerType.Mouse) && !BorderlessFrame.SupportsHoverCursor(PointerType.Touch), "hover cursor pointer types");
+            assert(BorderlessFrame.CursorKindFor(WindowEdge.East) == StandardCursorType.SizeWestEast && BorderlessFrame.CursorKindFor(WindowEdge.NorthWest) == StandardCursorType.TopLeftCorner && BorderlessFrame.CursorKindFor(WindowEdge.SouthEast) == StandardCursorType.BottomRightCorner && BorderlessFrame.CursorKindFor(null) is null, "resize cursor mapping");
             assert(BorderlessFrame.AllowsPointer(PointerType.Mouse, true, false, false, false) && !BorderlessFrame.AllowsPointer(PointerType.Mouse, false, false, false, true), "mouse button rule");
             assert(BorderlessFrame.AllowsPointer(PointerType.Touch, false, false, false, true) && !BorderlessFrame.AllowsPointer(PointerType.Touch, false, false, false, false), "touch primary rule");
             var resized = BorderlessFrame.Resize(new Rect(100, 100, 640, 480), new Vector(1000, 1000), WindowEdge.NorthWest, new Size(420, 360), new Size(1200, 900));
@@ -71,18 +74,27 @@ internal static class FeatureChecks
         await using var session = HeadlessUnitTestSession.StartNew(typeof(UiTestApp));
         await check("Device grid shrinks tiles, wraps rows and retains consistent row heights", () => session.Dispatch(() =>
         {
+            assert(DeviceGridPanel.MinimumCardWidth == 300 && DeviceGridPanel.Gap == 12, "device grid size constants");
             var panel = new DeviceGridPanel();
-            for (var i = 0; i < 11; i++) panel.Children.Add(new Border { Height = 150 + i % 3 * 20, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top });
-            foreach (var width in new[] { 2200d, 1800, 1450, 1100, 800, 690, 320 })
+            for (var i = 0; i < 11; i++) panel.Children.Add(new Border { Child = new Border { Height = 150 + i % 3 * 20 } });
+            foreach (var width in new[] { 2200d, 1800, 1450, 1100, 800, 690, 612, 320 })
             {
                 panel.Measure(new Size(width, double.PositiveInfinity)); panel.Arrange(new Rect(0, 0, width, panel.DesiredSize.Height));
                 var columns = DeviceGridPanel.Columns(width);
                 assert(columns >= 1 && panel.Children.All(x => x.Bounds.Right <= width + 1), $"grid horizontal overflow at {width}: {panel.Children.Max(x => x.Bounds.Right)}");
                 assert(panel.Children[0].Bounds.Width <= 2 * DeviceGridPanel.MinimumCardWidth + DeviceGridPanel.Gap, "tile stretched instead of adding columns");
+                for (var rowStart = 0; rowStart < panel.Children.Count; rowStart += columns)
+                {
+                    var row = panel.Children.Skip(rowStart).Take(columns).ToList();
+                    var maxDesired = row.Max(x => x.DesiredSize.Height);
+                    assert(row.All(x => Math.Abs(x.Bounds.Height - maxDesired) <= 0.5), $"row heights differ at {width}");
+                    assert(row.All(x => Math.Abs(x.Bounds.Y - row[0].Bounds.Y) <= 0.5), $"row not aligned at {width}");
+                }
                 if (columns > 1) assert(panel.Children[1].Bounds.Y == 0 && panel.Children[1].Bounds.X > 0, "devices not alongside");
                 assert(panel.Children[columns].Bounds.Y >= panel.Children.Take(columns).Max(x => x.Bounds.Bottom) + DeviceGridPanel.Gap, "rows overlap");
             }
-            assert(DeviceGridPanel.Columns(2200) == 5 && DeviceGridPanel.Columns(1800) == 4, "large display column count");
+            assert(DeviceGridPanel.Columns(2200) == 7 && DeviceGridPanel.Columns(1800) == 5, "large display column count");
+            assert(DeviceGridPanel.Columns(612) == 2 && DeviceGridPanel.Columns(611) == 1, "minimum card width boundary");
             return true;
         }, CancellationToken.None));
         await check("Device connection status combines availability and SSH and notifies changes", () =>
@@ -112,6 +124,7 @@ internal static class FeatureChecks
             all.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); assert(list.Items.Count == 1 && all.Classes.Contains("selected"), "status click lost search");
             main.FindControl<TextBox>("SearchBox")!.Text = "";
             assert(main.GetVisualDescendants().OfType<Button>().Count(x => x.Classes.Contains("counterFilter")) == 3, "redundant filters remain");
+            assert(new[] { all, online, offline }.All(x => x.CornerRadius.TopLeft == 4 && x.CornerRadius.BottomRight == 4), "counter panel corners are not 4 DIP");
             Application.Current!.RequestedThemeVariant = ThemeVariant.Dark; await Task.Delay(40);
             var presenter = offline.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(); var before = ((ISolidColorBrush)presenter.Background!).Color;
             var center = offline.TranslatePoint(new Point(offline.Bounds.Width / 2, offline.Bounds.Height / 2), main)!.Value;
@@ -157,15 +170,17 @@ internal static class FeatureChecks
             }
             window.Close(); return true;
         }, CancellationToken.None));
-        await check("Settings selectors and dropdown popup use rounded application styling", () => session.Dispatch(async () =>
+        await check("Settings selectors, buttons and dropdown popup use 4 DIP application styling", () => session.Dispatch(async () =>
         {
             var settings = new SettingsWindow(new SettingsService(Path.Combine(root, "selector-settings"))); settings.Show(); await Task.Delay(40);
+            var saveSettings = settings.FindControl<Button>("SaveSettingsButton")!;
+            assert(saveSettings.CornerRadius == new CornerRadius(4), "button corners are not 4 DIP");
             foreach (var name in new[] { "ThemeInput", "LanguageInput" })
             {
-                var combo = settings.FindControl<ComboBox>(name)!; assert(combo.CornerRadius.TopLeft == 12, "selector corners"); combo.IsDropDownOpen = true; await Task.Delay(40);
+                var combo = settings.FindControl<ComboBox>(name)!; assert(combo.CornerRadius == new CornerRadius(4), "selector corners"); combo.IsDropDownOpen = true; await Task.Delay(40);
                 var popup = combo.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>().Single();
                 var popupBorder = popup.Child as Border;
-                assert(popupBorder is { CornerRadius.TopLeft: 12, Padding.Left: 6 }, $"popup styling: {popup.Child?.GetType().Name}, {popupBorder?.Name}, {popupBorder?.CornerRadius}, {popupBorder?.Padding}");
+                assert(popupBorder is { CornerRadius.TopLeft: 4, Padding.Left: 6 }, $"popup styling: {popup.Child?.GetType().Name}, {popupBorder?.Name}, {popupBorder?.CornerRadius}, {popupBorder?.Padding}");
                 using (var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)Math.Ceiling(popupBorder!.Bounds.Width), (int)Math.Ceiling(popupBorder.Bounds.Height)))) { bitmap.Render(popupBorder); bitmap.Save(Path.Combine(root, name + "-popup.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions()); }
                 combo.IsDropDownOpen = false;
             }
@@ -189,13 +204,15 @@ internal static class FeatureChecks
             await File.WriteAllTextAsync(Path.Combine(store.DirectoryPath, "activity.json"), JsonSerializer.Serialize(new[] { broken }));
             await saved.LoadAsync(); assert(saved.Entries.Count == 2 && store.RecoveryMessages.Count > 0, "invalid log metadata ignored good backup");
         });
-        await check("Every custom window has a themed accent frame and rounded corners", () => session.Dispatch(async () =>
+        await check("Every custom window has a themed accent frame and square corners", () => session.Dispatch(async () =>
         {
             var window = new Window { Width = 500, Height = 400 }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
-            var frame = (Border)window.Content!; assert(frame.Name == "WindowFrame" && frame.BorderThickness.Left == 1 && frame.CornerRadius.TopLeft == 14, "missing rounded frame");
-            assert(frame.BorderBrush is ISolidColorBrush && ((Grid)frame.Child!).Clip is RectangleGeometry, "missing themed stroke or clipping");
-            window.WindowState = WindowState.Maximized; assert(frame.CornerRadius.TopLeft == 0, "maximized window retains cutout corners");
-            window.WindowState = WindowState.Normal; assert(frame.CornerRadius.TopLeft == 14, "restored corners absent"); window.Close(); return true;
+            var frame = (Border)window.Content!; assert(frame.Name == "WindowFrame" && frame.BorderThickness.Left == 1 && frame.CornerRadius == new CornerRadius(0), "window frame is not square");
+            assert(frame.BorderBrush is ISolidColorBrush && ((Grid)frame.Child!).Clip is RectangleGeometry { RadiusX: 0, RadiusY: 0 }, "missing themed stroke or square clipping");
+            var bar = window.GetVisualDescendants().OfType<WindowBar>().Single();
+            assert(bar.Bounds.Height == 36, $"title bar height {bar.Bounds.Height}");
+            window.WindowState = WindowState.Maximized; assert(frame.CornerRadius == new CornerRadius(0), "maximized window has corners");
+            window.WindowState = WindowState.Normal; assert(frame.CornerRadius == new CornerRadius(0), "restored corners present"); window.Close(); return true;
         }, CancellationToken.None));
         await check("Slim scrollbar removes arrows and its thumb still scrolls", () => session.Dispatch(async () =>
         {
@@ -246,6 +263,8 @@ internal static class FeatureChecks
                 var main = new MainWindow(directory) { Width = size.Width, Height = size.Height }; main.Show(); await Task.Delay(70);
                 assert(main.Classes.Contains("compact") == (size.Width < 900), "responsive navigation");
                 assert(main.FindControl<Border>("Sidebar")!.Padding.Left == (size.Width < 900 ? 8 : 18), "compact styling overridden by local values");
+                assert(main.GetVisualDescendants().OfType<WindowBar>().Single().Bounds.Height == 36, "main title bar height");
+                assert(main.FindControl<Grid>("MainArea")!.Margin.Top == (size.Width < 900 ? 54 : 60), "main content top spacing for 36 DIP bar");
                 foreach (var control in main.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("caption")).Append(main.FindControl<Button>("AddButton")!).Concat(new[] { main.FindControl<Button>("ScanButton")!, main.FindControl<Button>("ImportButton")!, main.FindControl<Button>("ExportButton")! }))
                 {
                     var rect = control.Bounds; var point = control.TranslatePoint(new Point(), main)!.Value;

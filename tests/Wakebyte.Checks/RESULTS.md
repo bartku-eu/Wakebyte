@@ -76,3 +76,19 @@ Nagłówek kafelka: nazwa i statusy są grupą po prawej stronie ikony, bez nak�
 - Tłumaczenia PL/EN_US: dodano nowe klucze z zachowaniem zgodności kluczy i placeholderów, opisane w `docs/TRANSLATIONS.md`.
 - Dokumentacja i zrzuty headless (Skia) odświeżone: `README.md`, `Project.md`, `TESTY-URZADZENIE.md`, `docs/SCREENSHOTS.md`, `docs/TRANSLATIONS.md`, `docs/handoff/*`, w tym nowy `docs/Screenshots/toast-dark-pl.png`.
 - Standardowy artefakt `artifacts/build-261226024/` zbudowany przez `tools/build.sh` (Linux cross-publish Windows x64 Debug framework-dependent; `Wakebyte.exe`, `lib/`, `Lang/`, `LICENSES/`, `START.txt`; bez ZIP i `Releases/`). Nie uruchomiono natywnie na Windows; weryfikacja Windows 11 / Surface Go 2 150% pozostaje po stronie właściciela.
+
+## 2026-12-29 — płaski artefakt bez `lib/` i kursor zmiany rozmiaru dla rysika (Beta · Build 261229007)
+
+- **77/77 checks passed** w konfiguracji Debug framework-dependent na hoście Linux (Avalonia.Headless/Skia + fixture loopback Paramiko); brak realnych operacji power off/reboot. Kompilacja testów i zrzuty użyły `/p:BuildId=261229007`, bez dodatkowego zużycia licznika.
+- Usunięto `tools/build-support/FolderLayout.targets` i import z `Wakebyte.csproj`; publikacja framework-dependent jest standardowa i płaska — `Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json`, PDB i zależności leżą obok siebie, bez `lib/`.
+- `Localizer` ładuje `Lang` wyłącznie z `Path.Combine(AppContext.BaseDirectory, "Lang")`; test sprawdza katalog domyślny tłumaczeń. Skrypty `build.sh`, `Build-Local.ps1`, `Build-RTM.ps1` walidują płaski układ i podpisują `Wakebyte.dll` w katalogu głównym.
+- Dodano obsługę kursora zmiany rozmiaru przy hover rysika (`PointerType.Pen`) nad krawędzią i narożnikiem okna; testy sprawdzają mapowanie krawędzi na kursor i typy wskaźników.
+- Standardowy artefakt `artifacts/build-261229007/` zbudowany przez `tools/build.sh` (Linux cross-publish Windows x64 Debug framework-dependent): `Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json`, zależności, `Lang/`, `LICENSES/`, `START.txt`; brak `lib/`. Zaktualizowano dokumentację układu i zrzuty headless.
+- Ograniczenie: artefakt nie został uruchomiony natywnie na Windows; start płaskiego folderu, lokalizacja z `BaseDirectory/Lang`, podpisy i hover rysika na Surface Go 2 pozostają do weryfikacji natywnej.
+
+## 2026-12-29 — spójne promienie kontrolek 4/3/0 DIP (Beta · Build 261229009)
+
+- **77/77 checks passed** (Debug, Linux headless/Skia + fixture loopback; brak realnych operacji power off/reboot).
+- Ujednolicono promienie: okna i dialogi 0 DIP, karty/panele/przyciski/pola tekstowe/ComboBox/elementy list/ikonki 4 DIP, plakietki trasy 3 DIP; pasek przewijania bez zmian.
+- Zaktualizowano `App.axaml`, `Themes/Selectors.axaml`, `MainWindow.axaml`, `Project.md`, testy oraz zrzuty headless.
+- Nowy płaski artefakt `artifacts/build-261229009/` (`Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json`, zależności, `Lang/`, `LICENSES/`, `START.txt`; bez `lib/`), zbudowany przez `tools/build.sh`. Weryfikacja natywna Windows i rysika Surface Go 2 pozostaje po stronie właściciela.

@@ -17,7 +17,7 @@ Automatyczne testy używają tylko loopback SSH fixture i nie wykonują realnego
 - Windows framework-dependent wymaga `Microsoft.NETCore.App` .NET Runtime 10 x64; self-contained zawiera runtime.
 - `WAKEBYTE_SIGNING_THUMBPRINT` wybiera lokalny certyfikat podpisu w Windows Certificate Store. Nie przechowywać sekretów w repo.
 - Dane: Windows `%LOCALAPPDATA%\Wakebyte`, Linux `LocalApplicationData`: `computers.json`, `known-hosts.json`, `activity.json`, `settings.json` (motyw, język, domyślny szablon relay) i `.bak` (Linux odłożony).
-- Standardowy build: `tools/Build-Local.ps1` → `artifacts/build-<BuildID>/` (Debug, Windows x64, framework-dependent, layout `lib`/`Lang`/`LICENSES`); na Linux/cross `tools/build.sh`. RTM na wyraźne zamówienie: `tools/Build-RTM.ps1` → `artifacts/RTM-<version>/` (dwa warianty, bez ZIP). Folder `Releases/` nie jest utrzymywany.
+- Standardowy build: `tools/Build-Local.ps1` → `artifacts/build-<BuildID>/` (Debug, Windows x64, framework-dependent, płaski układ: EXE, DLL i zależności obok siebie, `Lang`/`LICENSES`); na Linux/cross `tools/build.sh`. RTM na wyraźne zamówienie: `tools/Build-RTM.ps1` → `artifacts/RTM-<version>/` (dwa warianty, bez ZIP). Folder `Releases/` nie jest utrzymywany.
 
 ## Struktura
 
@@ -32,7 +32,7 @@ Automatyczne testy używają tylko loopback SSH fixture i nie wykonują realnego
 | `src/Wakebyte/Themes/` | palety i selektory motywu |
 | `localization/` | źródła `PL.json`, `EN_US.json` (kopia runtime w `Lang/`) |
 | `tests/Wakebyte.Checks/` | fixture Paramiko, testy usług, headless UI i zrzuty |
-| `tools/`, `tools/build-support/` | budowanie, przydział Build ID, rotacja, test, podpis, licencje, layout, sync, zrzuty |
+| `tools/`, `tools/build-support/` | budowanie, przydział Build ID, rotacja, test, podpis, licencje, sync, zrzuty |
 | `docs/`, `docs/handoff/` | dokumentacja użytkowa, techniczna i płaskie przekazanie |
 | `assets/icons/` | logo/ikony aplikacji |
 | `artifacts/` | ignorowane standardowe buildy i lokalne RTM |

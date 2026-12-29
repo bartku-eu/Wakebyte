@@ -1,5 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.SettingsWindow" Title="{loc:Tr Key=ustawienia}" Width="520" Height="570" MinWidth="360" MinHeight="340" WindowStartupLocation="CenterOwner" WindowDecorations="None">
- <Grid RowDefinitions="48,*"><local:WindowBar/><Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="22,18,22,18">
+ <Grid RowDefinitions="36,*"><local:WindowBar/><Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="22,18,22,18">
   <TextBlock Text="{loc:Tr Key=ustawienia}" FontSize="25" FontWeight="SemiBold"/>
   <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" Classes="quiet" Margin="0,18,-14,16" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="12" Margin="0,0,8,0">
    <TextBlock Text="{loc:Tr Key=motyw_aplikacji}"/><ComboBox x:Name="ThemeInput" HorizontalAlignment="Stretch"/>
