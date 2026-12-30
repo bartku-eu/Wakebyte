@@ -43,12 +43,14 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ## Wydania
 
-Aktualne paczki RC dla Windows 11 x64 są publikowane w GitHub Releases:
+Aktualny prerelease: **[Wakebyte RC · Build 261230013](https://github.com/bartku-eu/Wakebyte/releases/tag/rc-261230013)** — Windows 11 x64.
 
-- [Wakebyte RC · Build 261230013](https://github.com/bartku-eu/Wakebyte/releases/tag/rc-261230013)
-  - [ZIP Framework-Dependent — wymaga .NET 10 Runtime](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Framework-Dependent-requires-NET-10-Runtime.zip) — mniejsza paczka; wymaga zainstalowanego .NET Runtime 10 x64 (`Microsoft.NETCore.App`).
-  - [ZIP Self-Contained — zawiera .NET 10](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Self-Contained-includes-NET-10.zip) — większa paczka; zawiera środowisko .NET 10 i nie wymaga osobnej instalacji runtime.
-- Obie paczki zawierają `Lang/`, `LICENSES/`, `START.txt` oraz `SHA256SUMS.txt`. Te budowy RC są cross-published i niepodpisane, więc Windows SmartScreen może wyświetlić ostrzeżenie przy pierwszym uruchomieniu.
+| Paczka | Co zawiera | Wymagania |
+| --- | --- | --- |
+| [Wakebyte-RC-261230013-Windows-x64-Framework-Dependent-requires-NET-10-Runtime.zip](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Framework-Dependent-requires-NET-10-Runtime.zip) | Sama aplikacja; korzysta z zainstalowanego środowiska .NET | Zainstalowany .NET 10 Runtime (x64) |
+| [Wakebyte-RC-261230013-Windows-x64-Self-Contained-includes-NET-10.zip](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Self-Contained-includes-NET-10.zip) | Aplikacja z dołączonym pełnym środowiskiem .NET 10 | Brak — wystarczy rozpakować i uruchomić `Wakebyte.exe` |
+
+Każdy ZIP zawiera jeden czytelnie nazwany folder z `Wakebyte.exe`, `Lang/`, `LICENSES/`, `START.txt` i `SHA256SUMS.txt`; wystarczy rozpakować go do zapisywalnego folderu i uruchomić `Wakebyte.exe`. Sumy SHA-256 i opis wydania znajdują się na stronie GitHub Release. Te budowy RC są cross-published i niepodpisane, więc Windows SmartScreen może wyświetlić ostrzeżenie przy pierwszym uruchomieniu.
 
 ## Technologia
 
