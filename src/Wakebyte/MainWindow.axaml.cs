@@ -609,8 +609,6 @@ public partial class MainWindow : Window
         }
         catch (Exception) { ShowToast(L.T("nie_udalo_sie_usunac_komputera_lub_jego_poswiadczen_sprobuj_pono"), true, 10); return false; }
     }
-    private void SidebarDragPressed(object? sender, PointerPressedEventArgs e) { if (e.GetPosition(this).Y < 68 && e.ClickCount <= 1) BorderlessFrame.BeginMove(this, e, Sidebar); }
-    private void SidebarDoubleTapped(object? sender, Avalonia.Input.TappedEventArgs e) { if (e.GetPosition(this).Y < 60) BorderlessFrame.ToggleMaximize(this); }
     private void SetupPreview()
     {
         var args = Environment.GetCommandLineArgs();

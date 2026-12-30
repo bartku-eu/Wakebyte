@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261229009</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%)
+  Status: <strong>RC</strong> · Build <strong>261230008</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%)
 </p>
 
 <p align="center">
@@ -49,8 +49,8 @@ More views and the English UI: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Scree
 | UI | Avalonia UI 12.1.4, custom controls |
 | SSH | SSH.NET 2026.0.0 |
 | Platform | Windows 11 x64 (desktop + Surface Go 2 at 150%); Linux deferred |
-| Tests | C# console checks + local Paramiko/SSH fixture; 77/77 automated loopback/headless checks; owner accepted Windows/Surface results (2026-12-25) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `Beta · Build 261229009` |
+| Tests | C# console checks + local Paramiko/SSH fixture; 78/78 automated loopback/headless checks; owner accepted Windows/Surface results (2026-12-25) |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230008` |
 
 ## Build and tests
 
@@ -60,7 +60,7 @@ More views and the English UI: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Scree
 .\tools\Test-Local.ps1
 ```
 
-`Build-Local.ps1` allocates a Build ID, runs tests, builds a flat Windows x64 Debug framework-dependent folder (EXE, DLL, `.deps.json`, `.runtimeconfig.json` and dependencies beside the EXE; `Lang/` and `LICENSES/` remain), signs the EXE and root DLL with a local certificate when available, smoke-checks startup and writes `artifacts/build-<BuildID>/` while keeping the three newest builds. Requires .NET Runtime 10 x64. On Linux, `tools/build.sh` prepares the same folder without signing or the Windows smoke test. `-NoSync` / `-SkipSigning` skip GitHub sync or signing.
+`Build-Local.ps1` allocates a Build ID, runs tests, builds a flat Windows x64 Debug framework-dependent folder (EXE, DLL, `.deps.json`, `.runtimeconfig.json` and dependencies beside the EXE; `Lang/` and `LICENSES/` remain), signs the EXE and root DLL with a local certificate when available, smoke-checks startup and writes `artifacts/build-<BuildID>/` while keeping the three newest builds. Requires .NET Runtime 10 x64. On Linux, `tools/build.sh` prepares the same folder without signing or the Windows smoke test. `-NoSync` / `-SkipSigning` skip GitHub sync or signing. RC packages: `tools/Build-RC.ps1` (Windows signed/smoke-tested) or `tools/build-rc.sh` (Linux cross-publish, unsigned) writes both framework-dependent and self-contained Windows x64 folders to `Releases/Wakebyte-RC-<BuildID>/` with SHA-256 checksums.
 
 ## Limitations
 

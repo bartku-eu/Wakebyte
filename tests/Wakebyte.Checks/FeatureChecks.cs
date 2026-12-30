@@ -204,15 +204,40 @@ internal static class FeatureChecks
             await File.WriteAllTextAsync(Path.Combine(store.DirectoryPath, "activity.json"), JsonSerializer.Serialize(new[] { broken }));
             await saved.LoadAsync(); assert(saved.Entries.Count == 2 && store.RecoveryMessages.Count > 0, "invalid log metadata ignored good backup");
         });
-        await check("Every custom window has a themed accent frame and square corners", () => session.Dispatch(async () =>
+        await check("Caption buttons show hover feedback and close the window", () => session.Dispatch(async () =>
         {
             var window = new Window { Width = 500, Height = 400 }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
-            var frame = (Border)window.Content!; assert(frame.Name == "WindowFrame" && frame.BorderThickness.Left == 1 && frame.CornerRadius == new CornerRadius(0), "window frame is not square");
-            assert(frame.BorderBrush is ISolidColorBrush && ((Grid)frame.Child!).Clip is RectangleGeometry { RadiusX: 0, RadiusY: 0 }, "missing themed stroke or square clipping");
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark; await Task.Delay(30);
+            var buttons = window.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("caption")).ToList();
+            assert(buttons.Count == 3, $"caption button count {buttons.Count}");
+            foreach (var button in buttons)
+            {
+                var presenter = button.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First();
+                var before = ((ISolidColorBrush)presenter.Background!).Color;
+                var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+                window.MouseMove(center); await Task.Delay(30);
+                assert(((ISolidColorBrush)presenter.Background!).Color != before, "caption hover missing: " + string.Join(",", button.Classes));
+            }
+            var close = buttons.Single(x => x.Classes.Contains("close"));
+            var closeCenter = close.TranslatePoint(new Point(close.Bounds.Width / 2, close.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(closeCenter, MouseButton.Left); window.MouseUp(closeCenter, MouseButton.Left); await Task.Delay(50);
+            assert(!window.IsVisible, "caption close click did not close the window");
+            Application.Current.RequestedThemeVariant = ThemeVariant.Default; return true;
+        }, CancellationToken.None));
+        await check("Every custom window uses native extended client area without custom frame", () => session.Dispatch(async () =>
+        {
+            var window = new Window { Width = 500, Height = 400 }; WindowBar.Decorate(window); window.Show(); await Task.Delay(30);
+            assert(window.WindowDecorations == WindowDecorations.BorderOnly, "window decorations are not BorderOnly");
+            assert(window.ExtendClientAreaToDecorationsHint && window.ExtendClientAreaTitleBarHeightHint == 36, "native extended client area not configured");
+            var root = (Grid)window.Content!;
+            assert(!window.GetVisualDescendants().OfType<Border>().Any(x => x.Name == "WindowFrame"), "legacy custom window frame remains");
+            assert(root.Clip is null, "custom window clip remains");
+            assert(root.Margin == window.WindowDecorationMargin, "window decoration margin not applied to content");
             var bar = window.GetVisualDescendants().OfType<WindowBar>().Single();
             assert(bar.Bounds.Height == 36, $"title bar height {bar.Bounds.Height}");
-            window.WindowState = WindowState.Maximized; assert(frame.CornerRadius == new CornerRadius(0), "maximized window has corners");
-            window.WindowState = WindowState.Normal; assert(frame.CornerRadius == new CornerRadius(0), "restored corners present"); window.Close(); return true;
+            window.WindowState = WindowState.Maximized; await Task.Delay(20);
+            assert(window.ExtendClientAreaToDecorationsHint && !window.GetVisualDescendants().OfType<Border>().Any(x => x.Name == "WindowFrame"), "maximized window lost native chrome");
+            window.WindowState = WindowState.Normal; await Task.Delay(20); window.Close(); return true;
         }, CancellationToken.None));
         await check("Slim scrollbar removes arrows and its thumb still scrolls", () => session.Dispatch(async () =>
         {
@@ -264,7 +289,20 @@ internal static class FeatureChecks
                 assert(main.Classes.Contains("compact") == (size.Width < 900), "responsive navigation");
                 assert(main.FindControl<Border>("Sidebar")!.Padding.Left == (size.Width < 900 ? 8 : 18), "compact styling overridden by local values");
                 assert(main.GetVisualDescendants().OfType<WindowBar>().Single().Bounds.Height == 36, "main title bar height");
-                assert(main.FindControl<Grid>("MainArea")!.Margin.Top == (size.Width < 900 ? 54 : 60), "main content top spacing for 36 DIP bar");
+                assert(main.ExtendClientAreaToDecorationsHint && main.WindowDecorations == WindowDecorations.BorderOnly, "main window native chrome");
+                assert(main.FindControl<Grid>("MainArea")!.Margin.Top == (size.Width < 900 ? 18 : 24), "main content top spacing below 36 DIP bar");
+                assert(Grid.GetRow(main.FindControl<StackPanel>("BrandPanel")!) == 0 && Grid.GetRow(main.FindControl<Border>("Sidebar")!) == 1 && Grid.GetRow(main.FindControl<Grid>("MainArea")!) == 1, "sidebar/content not below title bar");
+                assert(!main.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == L.T("twoja_przestrzen")), "redundant sidebar section label remains");
+                var brandText = main.FindControl<TextBlock>("BrandText")!; var brandPanel = main.FindControl<StackPanel>("BrandPanel")!;
+                assert(brandText.IsVisible && brandPanel.Bounds.Y >= 0 && brandPanel.Bounds.Bottom <= 36.5, "brand is not inside title bar");
+                var nav = main.FindControl<Button>("ComputersButton")!;
+                var navStack = (StackPanel)nav.Content!;
+                if (size.Width < 900)
+                {
+                    var navCenter = nav.TranslatePoint(new Point(nav.Bounds.Width / 2, nav.Bounds.Height / 2), main)!.Value;
+                    var navContentCenter = navStack.TranslatePoint(new Point(navStack.Bounds.Width / 2, navStack.Bounds.Height / 2), main)!.Value;
+                    assert(Math.Abs(navCenter.X - navContentCenter.X) <= 1 && Math.Abs(navCenter.Y - navContentCenter.Y) <= 1, $"slim nav icon not centered at {size}: {navCenter} vs {navContentCenter}");
+                }
                 foreach (var control in main.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("caption")).Append(main.FindControl<Button>("AddButton")!).Concat(new[] { main.FindControl<Button>("ScanButton")!, main.FindControl<Button>("ImportButton")!, main.FindControl<Button>("ExportButton")! }))
                 {
                     var rect = control.Bounds; var point = control.TranslatePoint(new Point(), main)!.Value;

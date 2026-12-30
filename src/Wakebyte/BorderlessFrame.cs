@@ -14,7 +14,9 @@ internal static class BorderlessFrame
     public static void Attach(Window window)
     {
         if (Interactions.TryGetValue(window, out _)) return;
-        window.WindowDecorations = WindowDecorations.None;
+        window.WindowDecorations = WindowDecorations.BorderOnly;
+        window.ExtendClientAreaToDecorationsHint = true;
+        window.ExtendClientAreaTitleBarHeightHint = 36;
         Interactions.Add(window, new Interaction(window));
     }
     public static void BeginMove(Window window, PointerPressedEventArgs e, IInputElement? captureTarget = null)
@@ -120,9 +122,10 @@ internal static class BorderlessFrame
             window.AddHandler(InputElement.PointerMovedEvent, Moved, RoutingStrategies.Tunnel, true);
             window.AddHandler(InputElement.PointerReleasedEvent, Released, RoutingStrategies.Tunnel, true);
             window.AddHandler(InputElement.PointerCaptureLostEvent, new EventHandler<PointerCaptureLostEventArgs>((_, _) => { pointer = null; captureTarget = null; }), RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
-            window.Opened += (_, _) => { Fit(); AddWindowChrome(); window.Screens.Changed += ScreensChanged; };
+            window.Opened += (_, _) => { Fit(); ApplyWindowDecorationMargin(); window.Screens.Changed += ScreensChanged; };
             window.Closed += (_, _) => window.Screens.Changed -= ScreensChanged;
             window.ScalingChanged += (_, _) => Fit();
+            window.PropertyChanged += (_, e) => { if (e.Property == Window.WindowDecorationMarginProperty) ApplyWindowDecorationMargin(); };
         }
         internal void ToggleMaximize()
         {
@@ -147,29 +150,9 @@ internal static class BorderlessFrame
         }
         private void Fit() => FitToWorkArea(window, minimum, maximum);
         private void ScreensChanged(object? sender, EventArgs e) => Fit();
-        private void AddWindowChrome()
+        private void ApplyWindowDecorationMargin()
         {
-            if (window.Content is not Control content) return;
-            window.TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
-            window.Background = Brushes.Transparent;
-            window.Content = null;
-            var layout = new Grid(); layout.Children.Add(content);
-            var grip = new Border { Width = 28, Height = 28, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, Background = Brushes.Transparent, IsHitTestVisible = false,
-                Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M10,22 L22,10 M16,22 L22,16"), Stroke = Brush.Parse("#73958E"), StrokeThickness = 1.4 } };
-            if (window.CanResize) layout.Children.Add(grip);
-            var frame = new Border { Name = "WindowFrame", BorderThickness = new Thickness(1), Child = layout };
-            frame.Bind(Border.BackgroundProperty, frame.GetResourceObservable("WindowBrush"));
-            frame.Bind(Border.BorderBrushProperty, frame.GetResourceObservable("AccentBrush"));
-            void UpdateCorners()
-            {
-                var radius = 0;
-                frame.CornerRadius = new CornerRadius(radius);
-                layout.Clip = new RectangleGeometry { Rect = new Rect(layout.Bounds.Size), RadiusX = radius, RadiusY = radius };
-                grip.IsVisible = window.WindowState == WindowState.Normal;
-            }
-            layout.SizeChanged += (_, _) => UpdateCorners();
-            window.PropertyChanged += (_, e) => { if (e.Property == Window.WindowStateProperty) UpdateCorners(); };
-            window.Content = frame; UpdateCorners();
+            if (window.Content is Control content) content.Margin = window.WindowDecorationMargin;
         }
         private bool Allowed(PointerPressedEventArgs e)
         {

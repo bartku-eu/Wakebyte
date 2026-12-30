@@ -1,39 +1,42 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1160" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" WindowDecorations="None">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:local="using:Wakebyte" x:Class="Wakebyte.MainWindow" Title="Wakebyte" Width="1160" Height="740" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterScreen" ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly" ExtendClientAreaTitleBarHeightHint="36">
  <Window.Styles>
-  <Style Selector="Border#Sidebar"><Setter Property="Padding" Value="18,20,18,22"/></Style>
-  <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,60,26,16"/></Style>
-  <Style Selector="StackPanel#Navigation"><Setter Property="Margin" Value="0,36,0,0"/></Style>
-  <Style Selector="Image#BrandImage"><Setter Property="Width" Value="56"/></Style>
+  <Style Selector="Border#Sidebar"><Setter Property="Padding" Value="18,16,18,22"/></Style>
+  <Style Selector="Grid#MainArea"><Setter Property="Margin" Value="26,24,26,16"/></Style>
+  <Style Selector="StackPanel#Navigation"><Setter Property="Margin" Value="0,0,0,0"/></Style>
+  <Style Selector="Image#BrandImage"><Setter Property="Height" Value="24"/></Style>
+  <Style Selector="TextBlock#BrandText"><Setter Property="FontSize" Value="19"/></Style>
   <Style Selector="ScrollViewer#MainScroll"><Setter Property="Margin" Value="0,20,-20,12"/></Style>
   <Style Selector="ScrollViewer#ActivityScroll"><Setter Property="Margin" Value="0,20,-20,12"/></Style>
   <Style Selector="ScrollViewer#SettingsPageScroll"><Setter Property="Margin" Value="0,20,-20,12"/></Style>
-  <Style Selector="Window.compact Border#Sidebar"><Setter Property="Padding" Value="8,18,8,18"/></Style>
+  <Style Selector="Window.compact Border#Sidebar"><Setter Property="Padding" Value="8,12,8,18"/></Style>
   <Style Selector="Window.compact TextBlock.navLabel"><Setter Property="IsVisible" Value="False"/></Style>
-  <Style Selector="Window.compact TextBlock#BrandText"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Window.compact StackPanel#SidebarFooter"><Setter Property="IsVisible" Value="False"/></Style>
-  <Style Selector="Window.compact Grid#MainArea"><Setter Property="Margin" Value="16,54,16,12"/></Style>
-  <Style Selector="Window.compact StackPanel#Navigation"><Setter Property="Margin" Value="0,24,0,0"/></Style>
-  <Style Selector="Window.compact Image#BrandImage"><Setter Property="Width" Value="48"/></Style>
-  <Style Selector="Window.compact Button.nav"><Setter Property="Padding" Value="10,10"/></Style>
+  <Style Selector="Window.compact Grid#MainArea"><Setter Property="Margin" Value="16,18,16,12"/></Style>
+  <Style Selector="Window.compact StackPanel#Navigation"><Setter Property="Margin" Value="0,4,0,0"/></Style>
+  <Style Selector="Window.compact Image#BrandImage"><Setter Property="Height" Value="20"/></Style>
+  <Style Selector="Window.compact TextBlock#BrandText"><Setter Property="FontSize" Value="17"/></Style>
+  <Style Selector="Window.compact Button.nav"><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/></Style>
   <Style Selector="Window.compact ScrollViewer#MainScroll"><Setter Property="Margin" Value="0,16,-10,10"/></Style>
   <Style Selector="Window.compact ScrollViewer#ActivityScroll"><Setter Property="Margin" Value="0,16,-10,10"/></Style>
   <Style Selector="Window.compact ScrollViewer#SettingsPageScroll"><Setter Property="Margin" Value="0,16,-10,10"/></Style>
  </Window.Styles>
- <Grid x:Name="Shell" ColumnDefinitions="216,*">
-  <local:WindowBar Grid.Column="1" VerticalAlignment="Top" ZIndex="2"/>
-  <Border x:Name="Sidebar" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" PointerPressed="SidebarDragPressed" DoubleTapped="SidebarDoubleTapped">
-   <Grid RowDefinitions="Auto,*,Auto">
-    <StackPanel Orientation="Horizontal" Spacing="6"><Image x:Name="BrandImage" Source="avares://Wakebyte/wakebyte_logo.png" Height="48" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="{loc:Tr Key=logo_wakebyte}"/><TextBlock x:Name="BrandText" Text="wakebyte" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/></StackPanel>
-    <StackPanel x:Name="Navigation" Grid.Row="1" Spacing="10">
-     <TextBlock Text="{loc:Tr Key=twoja_przestrzen}" Classes="muted navLabel" FontSize="10" Margin="10,0,0,8"/>
+ <Grid x:Name="Shell" ColumnDefinitions="216,*" RowDefinitions="36,*">
+  <local:WindowBar Grid.Row="0" Grid.ColumnSpan="2" VerticalAlignment="Top" ZIndex="1"/>
+  <StackPanel x:Name="BrandPanel" Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" ZIndex="2">
+   <Image x:Name="BrandImage" Source="avares://Wakebyte/wakebyte_logo.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="{loc:Tr Key=logo_wakebyte}"/>
+   <TextBlock x:Name="BrandText" Text="wakebyte" FontWeight="Bold" VerticalAlignment="Center"/>
+  </StackPanel>
+  <Border x:Name="Sidebar" Grid.Row="1" Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+   <Grid RowDefinitions="*,Auto">
+    <StackPanel x:Name="Navigation" Grid.Row="0" Spacing="10">
      <Button x:Name="ComputersButton" Classes="nav selected" Click="ComputersPageClick" ToolTip.Tip="{loc:Tr Key=komputery}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="▦" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=komputery}" Classes="navLabel"/></StackPanel></Button>
      <Button x:Name="HistoryButton" Classes="nav" Click="HistoryPageClick" ToolTip.Tip="{loc:Tr Key=dziennik_dzialan}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="◷" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=dziennik_dzialan}" Classes="navLabel"/></StackPanel></Button>
      <Button x:Name="SettingsButton" Classes="nav" Click="SettingsPageClick" ToolTip.Tip="{loc:Tr Key=ustawienia}"><StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="⚙" Width="20" TextAlignment="Center"/><TextBlock Text="{loc:Tr Key=ustawienia}" Classes="navLabel"/></StackPanel></Button>
     </StackPanel>
-    <StackPanel x:Name="SidebarFooter" Grid.Row="2"><TextBlock x:Name="VersionText" Classes="muted" FontSize="10" HorizontalAlignment="Center"/></StackPanel>
+    <StackPanel x:Name="SidebarFooter" Grid.Row="1"><TextBlock x:Name="VersionText" Classes="muted" FontSize="10" HorizontalAlignment="Center"/></StackPanel>
    </Grid>
   </Border>
-  <Grid x:Name="MainArea" Grid.Column="1" RowDefinitions="Auto,*,Auto">
+  <Grid x:Name="MainArea" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*,Auto">
    <Grid x:Name="MainHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
     <StackPanel x:Name="HeadingPanel" Spacing="6"><TextBlock x:Name="PageTitleText" Text="{loc:Tr Key=twoje_komputery}" FontSize="26" FontWeight="SemiBold"/><TextBlock x:Name="PageSubtitleText" Text="{loc:Tr Key=obudz_zarzadzaj_wracaj_do_swoich_zadan}" Classes="muted" FontSize="13"/></StackPanel>
     <WrapPanel x:Name="HeaderActions" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
@@ -122,6 +125,6 @@
    </ScrollViewer>
    <TextBlock Grid.Row="2" Text="{loc:Tr Key=konfiguracja_zapisywana_lokalnie_hasla_w_magazynie_systemowym}" Classes="muted" FontSize="10" Margin="0,0,18,0"/>
   </Grid>
-  <StackPanel x:Name="ToastStack" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,40" Spacing="8" MaxWidth="390" ZIndex="20"/>
+  <StackPanel x:Name="ToastStack" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,40" Spacing="8" MaxWidth="390" ZIndex="20"/>
  </Grid>
 </Window>

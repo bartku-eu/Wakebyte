@@ -19,9 +19,10 @@ Zatrzymaj się przed zmianą domyślnych komend zdalnych, formatu danych, modelu
 
 ## Weryfikacja
 
-- Pełna ścieżka: `tools/Test-Local.ps1`; fixture Paramiko działa tylko lokalnie/loopback. Bieżący wynik: **77 checks passed** (2026-12-26; wcześniejsze 74, 71 i 55 są historyczne).
+- Pełna ścieżka: `tools/Test-Local.ps1`; fixture Paramiko działa tylko lokalnie/loopback. Bieżący wynik: **78 checks passed** (2026-12-30; wcześniejsze 74, 71 i 55 są historyczne).
 - UI: `tools/Test-Local.ps1 -FeaturesOnly`.
 - Standardowy build bez synchronizacji: `tools/Build-Local.ps1 -NoSync` (Windows) lub `tools/build.sh` (Linux/cross) → `artifacts/build-<BuildID>/`.
+- RC: `tools/Build-RC.ps1 -NoSync` (Windows) lub `tools/build-rc.sh` (Linux/cross, niepodpisany) → `Releases/Wakebyte-RC-<BuildID>/` (framework-dependent + self-contained, sumy SHA-256).
 - RTM: `tools/Build-RTM.ps1 -NoSync` tylko po wyraźnej prośbie; wynik w `artifacts/RTM-<version>/`.
 - Zrzuty: `tools/Capture-Screenshots.ps1`.
 - Nie używaj realnego `%LOCALAPPDATA%\Wakebyte` w testach; stosuj katalog tymczasowy.

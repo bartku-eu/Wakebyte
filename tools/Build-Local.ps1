@@ -4,7 +4,7 @@ param(
     [switch]$SkipSigning,
     [string]$Python = '',
     [string]$BuildId = '',
-    [string]$Phase = 'Beta'
+    [string]$Phase = 'RC'
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot

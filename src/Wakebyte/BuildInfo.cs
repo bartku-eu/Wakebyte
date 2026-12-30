@@ -5,7 +5,7 @@ namespace Wakebyte;
 public static class BuildInfo
 {
     private static Assembly Assembly => typeof(BuildInfo).Assembly;
-    public static string InformationalVersion => Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "Beta Build 000000000";
+    public static string InformationalVersion => Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "RC Build 000000000";
     public static string Display => InformationalVersion.Replace(" Build ", " · Build ");
     public static string Phase => InformationalVersion.Split(" Build ")[0];
     public static string BuildId => InformationalVersion.Split(" Build ").ElementAtOrDefault(1) ?? "000000000";

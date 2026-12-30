@@ -3,10 +3,10 @@
 ## Najbliższe kroki
 
 1. Potwierdź checkout, `git status`, remote i brak nieśledzonego folderu `Releases/`.
-2. Uruchom `dotnet --info` i pełne `tools/Test-Local.ps1`; bieżący wynik 77/77. Build ID jest w `build-state.json` i w UI (`Beta · Build <ID>`).
+2. Uruchom `dotnet --info` i pełne `tools/Test-Local.ps1`; bieżący wynik 78/78. Build ID jest w `build-state.json` i w UI (`RC · Build <ID>`).
 3. Zbuduj standardowy Windows x64 folder (`tools/Build-Local.ps1 -NoSync` na Windows albo `tools/build.sh` na Linux/cross) i sprawdź `artifacts/build-<BuildID>/` (Debug framework-dependent, płaski układ bez `lib`, `Lang`/`LICENSES`).
 4. Na Windows 11 desktop i Surface Go 2 przy 150% sprawdź scenariusz z `TESTY-URZADZENIE.md`: touch, pen, resize, orientacja, klawiatura ekranowa, motyw, język, skan LAN, adres LAN/Tailscale i plakietka trasy, relay WOL z globalnym szablonem i `{ip}`, pływające powiadomienia, edytowalne polecenia SSH bez sudo/hasła oraz import/eksport.
-5. Po akceptacji właściciela wykonaj formalny checkpoint/push zgodnie z `Github.md`; dopiero potem rozważ etap RC/RTM i ewentualne paczki.
+5. Faza RC (`RC · Build 261230008`) jest przygotowana; przeprowadź testy natywne Windows 11 / Surface Go 2 150% na paczce `Releases/Wakebyte-RC-261230008/`, a po akceptacji właściciela rozważ RTM i ewentualne paczki.
 
 ## Później
 

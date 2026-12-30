@@ -706,6 +706,7 @@ Interface: 192.168.1.20 --- 0x7
             assert(Math.Abs(left - 16) <= 2 && Math.Abs(right - (card.Bounds.Width - 16)) <= 2, $"bottom actions do not fill row: {left} .. {right} in {card.Bounds.Width}; widths={string.Join(",", ordered.Select(x => $"{x.Bounds.Width:F1}@{x.TranslatePoint(new Point(), card)!.Value.X:F1}"))}");
             var widths = ordered.Select(x => x.Bounds.Width).ToList();
             assert(widths.All(w => Math.Abs(w - widths[0]) <= 1), "card action widths are not equal");
+            assert(ordered.All(x => Math.Abs(x.Bounds.Height - 36) <= 0.5), "card action buttons are not 36 DIP high");
             for (var i = 1; i < ordered.Count; i++)
             {
                 var gap = ordered[i].TranslatePoint(new Point(), card)!.Value.X - (ordered[i-1].TranslatePoint(new Point(), card)!.Value.X + ordered[i-1].Bounds.Width);
@@ -729,6 +730,7 @@ Interface: 192.168.1.20 --- 0x7
             var narrowLeft = narrowActions[0].TranslatePoint(new Point(), narrowCard)!.Value; var narrowRight = narrowActions[^1].TranslatePoint(new Point(narrowActions[^1].Bounds.Width, 0), narrowCard)!.Value.X;
             assert(Math.Abs(narrowLeft.X - 16) <= 2 && Math.Abs(narrowRight - (narrowCard.Bounds.Width - 16)) <= 2, $"narrow actions do not fill row: {narrowLeft.X} .. {narrowRight} in {narrowCard.Bounds.Width}");
             assert(narrowActions.All(x => Math.Abs(x.TranslatePoint(new Point(), narrowCard)!.Value.Y - narrowLeft.Y) <= 1 && Math.Abs(x.Bounds.Width - narrowActions[0].Bounds.Width) <= 1), "narrow actions not equal single row");
+            assert(narrowActions.All(x => Math.Abs(x.Bounds.Height - 36) <= 0.5), "narrow card action buttons are not 36 DIP high");
             foreach (var button in narrowActions)
             {
                 assert(button.TranslatePoint(new Point(), narrowCard)!.Value.X >= 15 && button.TranslatePoint(new Point(button.Bounds.Width, 0), narrowCard)!.Value.X <= narrowCard.Bounds.Width - 15, "narrow action clipped");

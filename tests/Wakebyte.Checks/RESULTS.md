@@ -92,3 +92,32 @@ Nagłówek kafelka: nazwa i statusy są grupą po prawej stronie ikony, bez nak�
 - Ujednolicono promienie: okna i dialogi 0 DIP, karty/panele/przyciski/pola tekstowe/ComboBox/elementy list/ikonki 4 DIP, plakietki trasy 3 DIP; pasek przewijania bez zmian.
 - Zaktualizowano `App.axaml`, `Themes/Selectors.axaml`, `MainWindow.axaml`, `Project.md`, testy oraz zrzuty headless.
 - Nowy płaski artefakt `artifacts/build-261229009/` (`Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json`, zależności, `Lang/`, `LICENSES/`, `START.txt`; bez `lib/`), zbudowany przez `tools/build.sh`. Weryfikacja natywna Windows i rysika Surface Go 2 pozostaje po stronie właściciela.
+
+## 2026-12-30 — natywny rozszerzony obszar klienta jak w Noteix (Beta · Build 261230003)
+
+- **77/77 checks passed** (Debug, Linux/Avalonia.Headless + fixture loopback; brak realnych operacji power off/reboot). Kompilacja testów i zrzuty użyły `/p:BuildId=261230003`.
+- Usunięto własną ramkę `WindowFrame`, przezroczyste tło i clip narożników; okna używają `WindowDecorations="BorderOnly"` + `ExtendClientAreaToDecorationsHint` + `ExtendClientAreaTitleBarHeightHint=36` (Avalonia 12 nie ma już `ExtendClientAreaChromeHints`; odpowiednikiem jest `BorderOnly`), a `WindowBar` ma rolę `TitleBar` i pozostaje własną belką 36 DIP. Margines `WindowDecorationMargin` jest stosowany do treści.
+- Na Windows 11 DWM ma rysować natywną ramkę, cień i zaokrąglone rogi; w headless okna pozostają prostokątne. Wymaga potwierdzenia na fizycznym Windows 11 / Surface Go 2 150%.
+- Zaktualizowano `Project.md`, `docs/handoff/*`, `docs/SCREENSHOTS.md`, testy i zrzuty; nowy płaski artefakt `artifacts/build-261230003/` bez `lib/` zbudowany przez `tools/build.sh`. Rotacja usunęła `build-261229004`.
+
+## 2026-12-30 — belka z marką, sidebar pod belką, slim ikony i naprawa przycisków okna (Beta · Build 261230005)
+
+- **78/78 checks passed** (Debug, Linux headless/Skia + fixture loopback; brak realnych operacji power off/reboot).
+- Logo i nazwa `wakebyte` są w belce aplikacji nad całą szerokością; sidebar znajduje się pod belką. W trybie slim ikony nawigacji są wycentrowane w przyciskach.
+- Naprawiono hover i kliknięcia przycisków minimalizacji/maksymalizacji/zamknięcia: rola `TitleBar` obejmuje tylko tło belki, a przyciski są osobną warstwą nad nim. Dodano test hover i zamykania okna kliknięciem.
+- Zaktualizowano `Project.md`, `docs/handoff/*`, zrzuty headless i testy. Nowy płaski artefakt `artifacts/build-261230005/` bez `lib/` zbudowany przez `tools/build.sh`. Weryfikacja natywna Windows/rysika pozostaje po stronie właściciela.
+
+## 2026-12-30 — usunięta etykieta sidebara i niższe przyciski kafelków (Beta · Build 261230007)
+
+- **78/78 checks passed** (Debug, Linux headless/Skia + fixture loopback; brak realnych operacji power off/reboot).
+- Usunięto etykietę „Twoja przestrzeń” z sidebara; przyciski akcji kafelków (Wybudź/Restart/Wyłącz/Testuj) mają teraz stałą wysokość 36 DIP i padding 8/6 DIP, nadal w jednym równym rzędzie.
+- Zaktualizowano testy, `Project.md`, zrzuty i płaski artefakt `artifacts/build-261230007/` zbudowany przez `tools/build.sh`; rotacja usunęła `build-261229009`.
+
+## 2026-12-30 — faza RC: paczka Windows x64 framework-dependent i self-contained (RC · Build 261230008)
+
+- **78/78 checks passed** (Debug, Linux/Avalonia.Headless + fixture loopback Paramiko; brak realnych operacji power off/reboot). Kompilacja testów, testy i zrzuty użyły `/p:BuildId=261230008 /p:Phase=RC`; Build ID w `build-state.json` ma fazę `RC`.
+- Przygotowano paczkę RC w `Releases/Wakebyte-RC-261230008/`:
+  - `Wakebyte-RC-261230008-win-x64-framework-dependent/` — płaski układ (`Wakebyte.exe`, `Wakebyte.dll`, `.deps.json`, `.runtimeconfig.json`, zależności, `Lang/`, `LICENSES/`, `START.txt`, `SHA256SUMS.txt`, bez `lib/`),
+  - `Wakebyte-RC-261230008-win-x64-self-contained/` — pojedynczy `Wakebyte.exe` z osadzonym .NET 10, `Lang/`, `LICENSES/` (w tym notice'y .NET), `START.txt`, `SHA256SUMS.txt`.
+- Paczkę zbudowano na hoście Linux przez `tools/build-rc.sh` (cross-publish). Jest **niepodpisana** i **nie wykonano na niej smoke testu Windows**; natywna weryfikacja Windows 11 / Surface Go 2 150% oraz podpis lokalny wymagają uruchomienia `tools/Build-RC.ps1` na Windows lub testu tej paczki przez właściciela.
+- Zaktualizowano README/README.pl, Project.md, docs/handoff/*, docs/SCREENSHOTS.md i zrzuty (widoczny `RC · Build 261230008`). Dodano skrypty `tools/Build-RC.ps1` i `tools/build-rc.sh`; domyślna faza w skryptach i projekcie to `RC`.

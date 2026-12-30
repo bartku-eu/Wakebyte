@@ -1,5 +1,6 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" x:Class="Wakebyte.WindowBar" Height="36">
- <Border Background="{DynamicResource SidebarBrush}" PointerPressed="DragPressed" DoubleTapped="BarDoubleTapped">
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Wakebyte.Localization" xmlns:chrome="using:Avalonia.Controls.Chrome" x:Class="Wakebyte.WindowBar" Height="36">
+ <Grid>
+  <Border Background="{DynamicResource SidebarBrush}" PointerPressed="DragPressed" DoubleTapped="BarDoubleTapped" chrome:WindowDecorationProperties.ElementRole="TitleBar"/>
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="0">
    <Button Classes="caption minimize" Click="MinimizeClick" ToolTip.Tip="{loc:Tr Key=minimalizuj}" AutomationProperties.Name="{loc:Tr Key=minimalizuj}">
     <Canvas Width="14" Height="14"><Path Data="M2,7 H12" Stroke="{DynamicResource MinimizeBrush}" StrokeThickness="1.5"/></Canvas>
@@ -11,5 +12,5 @@
     <Canvas Width="14" Height="14"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{DynamicResource CloseBrush}" StrokeThickness="1.5"/></Canvas>
    </Button>
   </StackPanel>
- </Border>
+ </Grid>
 </UserControl>

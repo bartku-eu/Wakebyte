@@ -11,7 +11,7 @@
 - **Problem being solved:** Wygodne i bezpieczne zarządzanie zasilaniem komputerów bez fizycznego dostępu, z priorytetem LAN, adresem zapasowym i automatycznym wyborem trasy Wake-on-LAN.
 - **Target users:** Właściciel/administrator domowej lub małej sieci LAN; użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%).
 - **Owner's intended use:** Codzienne zarządzanie serwerami i komputerami w sieci lokalnej oraz zdalnie przez Tailscale.
-- **Starting phase / Build ID:** Beta / Build ID `YYMMDDNNN` przydzielany przez `tools/allocate_build_id.py` i zapisywany w wersjonowanym `build-state.json`. Brak produktowego SemVer `0.x` przed RTM; pierwszy RTM to `1.0.0` (do zatwierdzenia przez właściciela).
+- **Starting phase / Build ID:** RC / Build ID `YYMMDDNNN` przydzielany przez `tools/allocate_build_id.py` i zapisywany w wersjonowanym `build-state.json`. Brak produktowego SemVer `0.x` przed RTM; pierwszy RTM to `1.0.0` (do zatwierdzenia przez właściciela).
 - **Branding/logo supplied:** `assets/icons/wakebyte_logo.ico`, `assets/icons/wakebyte_logo.png`.
 - **Reference applications/products:** Portside Mobile (rozwiązanie adresu zapasowego i relay WOL).
 
@@ -67,11 +67,11 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 ## 5. UI and visual specification
 
 ### 5.1 Overall UI direction
-- Ciemny/Jasny/System, ciemny jako domyślny wybór; zielony akcent, własna belka 36 DIP i ramka okien o prostokątnych narożnikach 0 DIP.
+- Ciemny/Jasny/System, ciemny jako domyślny wybór; zielony akcent, własna belka 36 DIP. Okna korzystają z natywnego rozszerzonego obszaru klienta: na Windows 11 DWM rysuje ramkę, cień i zaokrąglone rogi, a w headless okna pozostają prostokątne.
 - Karty, panele, przyciski, pola tekstowe, listy rozwijane i elementy list mają promień 4 DIP; karty urządzeń używają paddingu 16/12 DIP (poziomo 16, pionowo 12). Plakietki tras mają promień 3 DIP, a pasek przewijania pozostaje cienkim, zaokrąglonym uchwytem.
 - Kafelki urządzeń: ikona, nazwa, wspólny wiersz statusu hosta/SSH, adres LAN, MAC, system i plakietka aktywnej trasy `LAN`/`TAILSCALE` oraz akcje.
 - Siatka urządzeń: minimalna szerokość kafelka 300 DIP, stały odstęp 12 DIP, automatyczna wysokość wiersza i równanie kafelków w rzędzie.
-- Prawy górny róg kafelka: ikonowe przyciski edycji i usunięcia. Dolny rząd tworzą cztery równe, responsywne przyciski wypełniające całą szerokość od lewej do prawej: Wybudź, Restart, Wyłącz, Testuj (stałe odstępy 8 px, bez pustej przerwy przed Testuj); zawartość przycisków skaluje się na wąskim kafelku (`Viewbox` DownOnly), pozostając w jednym rzędzie.
+- Prawy górny róg kafelka: ikonowe przyciski edycji i usunięcia. Dolny rząd tworzą cztery równe, responsywne przyciski o wysokości 36 DIP, wypełniające całą szerokość od lewej do prawej: Wybudź, Restart, Wyłącz, Testuj (stałe odstępy 8 px, bez pustej przerwy przed Testuj); zawartość przycisków skaluje się na wąskim kafelku (`Viewbox` DownOnly), pozostając w jednym rzędzie.
 - System jest delikatnym dopiskiem obok IP, MAC i plakietki trasy, zawijanym na wąskim kafelku; po najechaniu na adres widać aktywny endpoint.
 - Pole wyszukiwania jest na górze strony komputerów (w miejscu usuniętego zielonego panelu informacyjnego), a pod nim drobna etykieta liczby wyników; wyszukiwanie obejmuje nazwę, host, adres zapasowy, MAC i nazwę serwera pośredniego.
 - Liczniki pod wyszukiwaniem filtrują listę (Wszystkie/Dostępne/Niepotwierdzone), aktywny ma zieloną ramkę.
@@ -79,9 +79,9 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - Po lewej stronie „Dodaj komputer” znajdują się trzy ikonowe akcje: skan, import, eksport (z podpowiedziami i nazwami dostępności); nie ma menu `⋯`.
 
 ### 5.2 Navigation model
-- Lewy pasek: logo, Komputery, Dziennik działań, Ustawienia; poniżej 900 DIP zwija się do ikon. Na dole zostaje wyłącznie wersja/Build ID (bez dekoracyjnego panelu „Sieć lokalna / Twój pulpit sterowania LAN”).
+- Belka aplikacji 36 DIP rozciąga się nad całą szerokością: po lewej logo `wakebyte` i nazwa, po prawej przyciski okna. Poniżej belki znajduje się lewy pasek z pozycjami Komputery, Dziennik działań, Ustawienia; poniżej 900 DIP zwija się do ikon wycentrowanych w przyciskach. Na dole zostaje wyłącznie wersja/Build ID (bez dekoracyjnego panelu „Sieć lokalna / Twój pulpit sterowania LAN”).
 - Dziennik działań i Ustawienia są stronami w głównym oknie i zastępują widok komputerów; aktywna strona jest podświetlona w pasku bocznym, a akcje nagłówka są widoczne tylko na stronie komputerów.
-- Wąskie okno: akcje nagłówka przechodzą do kolejnego wiersza, zawartość się przewija.
+- Wąskie okno: akcje nagłówka przechodzą do kolejnego wiersza, zawartość się przewija, a marka w belce pozostaje widoczna.
 
 ### 5.3 Views and screens
 - `MainWindow`: strona komputerów (pole wyszukiwania na górze, warunkowy panel ostrzeżeń, liczniki-filtry, lista kafelków, nakładka pływających powiadomień), strona dziennika działań i strona ustawień (motyw, język, domyślny szablon relay, O aplikacji z fazą, Build ID, runtime i źródłami), wspólna stopka; brak górnego panelu operacji.
@@ -91,7 +91,7 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - `Dialogs`: potwierdzenia (w tym Tak/Nie przy usuwaniu relay), logowanie SSH i błędy logowania; informacyjne i operacyjne komunikaty są toastami.
 
 ### 5.4 Dialogs, menus and overlays
-- Własna belka i ramka wszystkich okien; Esc zamyka otwarte dialogi, pierwszy Esc zamyka otwartą listę rozwijaną. Ustawienia zapisuje się przyciskiem „Zapisz” na stronie ustawień.
+- Własna belka 36 DIP wszystkich okien na natywnym rozszerzonym obszarze klienta (`ExtendClientAreaToDecorationsHint`, `NoChrome`); bez własnej ramki i clipu narożników. Esc zamyka otwarte dialogi, pierwszy Esc zamyka otwartą listę rozwijaną. Ustawienia zapisuje się przyciskiem „Zapisz” na stronie ustawień.
 - Dialogi mieszczą się na małych ekranach i mają przewijaną treść; przyciski akcji pozostają dostępne.
 
 ### 5.5 UI interactions
@@ -102,7 +102,7 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - **Minimum 420 × 360 DIP** zamiast baseline 640 × 420 — małe ekrany i Surface Go 2.
 - **Początkowe 1160 × 740 DIP** zamiast 1000 × 680.
 - **Belka 36 DIP** zamiast 40.
-- **Narożniki okien i dialogów 0 DIP** (prostokątne) zamiast zaokrąglonych.
+- **Narożniki okien i dialogów:** natywne zaokrąglenie DWM na Windows 11 (brak własnego promienia i clipu; headless pozostaje prostokątny).
 - **Karty, panele i kontrolki 4 DIP** zamiast baseline 10 DIP (kontrolki zamiast domyślnych 6–8 DIP); plakietki 3 DIP.
 - **Tytuły stron 26/25 DIP** zamiast 22.
 - **Ikony kafelków 24 DIP**; pasek boczny poniżej 900 DIP tylko ikonowy, z zachowaniem pełnego trybu na szerszym oknie.
@@ -126,7 +126,7 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 
 ## 8. About and creator information
 
-- O aplikacji: `BuildInfo.Display` (`Beta · Build <ID>`), `BuildInfo.Runtime`, informacja o źródłach GitHub.
+- O aplikacji: `BuildInfo.Display` (`RC · Build <ID>`), `BuildInfo.Runtime`, informacja o źródłach GitHub.
 - Creator/social/support: brak wymyślonych URL-i; pozostają nieaktywnymi placeholderami do czasu dostarczenia prawdziwych danych.
 
 ## 9. Technology and architecture
@@ -141,7 +141,8 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 
 - **Główny cel:** Windows 11 x64 — desktop oraz Surface Go 2 przy skalowaniu 150% (dotyk, rysik, orientacja, klawiatura ekranowa).
 - **Linux:** całkowicie odłożony; brak buildów, testów, poprawek i paczek w cyklu 1.0. Możliwy update po RTM.
-- **Standardowe buildy deweloperskie:** `tools/Build-Local.ps1` (Windows) lub `tools/build.sh` (agent Linux/cross-publish): Windows x64 Debug framework-dependent w `artifacts/build-<BuildID>/`, rotacja 3 najnowszych folderów, logi/manifesty w `opencode/wakebyte-build-logs/`. Bez folderu `Releases/` i bez ZIP-ów.
+- **Standardowe buildy deweloperskie:** `tools/Build-Local.ps1` (Windows) lub `tools/build.sh` (agent Linux/cross-publish): Windows x64 Debug framework-dependent w `artifacts/build-<BuildID>/`, rotacja 3 najnowszych folderów, logi/manifesty w `opencode/wakebyte-build-logs/`. Bez ZIP-ów.
+- **Paczka RC:** `tools/Build-RC.ps1` (Windows) lub `tools/build-rc.sh` (Linux cross-publish) tworzy `Releases/Wakebyte-RC-<BuildID>/` z wariantami Windows x64 framework-dependent i self-contained, `Lang/`, `LICENSES/`, `START.txt` i sumami SHA-256; wersja Linux jest niepodpisana i wymaga smoke testu na Windows.
 - **Wymaganie runtime:** framework-dependent wymaga .NET Runtime 10 x64 (`Microsoft.NETCore.App`), nie .NET Framework 4.x.
 - **RTM:** na wyraźne zamówienie `tools/Build-RTM.ps1` tworzy `artifacts/RTM-<version>/` z wariantami framework-dependent i self-contained, podpisem lokalnym, smoke testem i SHA-256; brak automatycznego publikowania.
 - Brak instalatora i auto-update w obecnym zakresie.
@@ -170,12 +171,12 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 ## 13. Acceptance criteria
 
 - Build Debug/Release bez błędów i ostrzeżeń; Build ID przydzielony i zgodny z `build-state.json`.
-- Pełne testy loopback + headless UI przechodzą (77/77 w bieżącym cyklu; szczegóły w `tests/Wakebyte.Checks/RESULTS.md` i raporcie etapu).
+- Pełne testy loopback + headless UI przechodzą (78/78 w bieżącym cyklu; szczegóły w `tests/Wakebyte.Checks/RESULTS.md` i raporcie etapu).
 - Brak regresji istniejących funkcji WOL/SSH/logów/ustawień; brak realnych operacji power off/reboot w testach.
 - Zrzuty ekranu odświeżone i sprawdzone; nowe widoki (ikony nagłówka, kafelki z akcjami i plakietką `LAN`/`TAILSCALE`, wyszukiwanie na górze zamiast zielonego panelu, dziennik i ustawienia w głównym oknie z szablonem relay, edytor z uproszczonym SSH/poleceniami, skaner, okno 420 × 360) bez przycinania.
 - Wszystkie teksty PL/EN zgodne kluczami i placeholderami; nowe klucze opisane w `docs/TRANSLATIONS.md`.
 - Dokumentacja i ścieżki po migracji aktualne; brak odwołań do starych `Tests/`, `scripts/`, `Documentation/`, `Lang/` jako źródła i `docs/handoff/handoff`.
-- Windows/Surface: wyniki wcześniejszych testów Windows i Surface Go 2 potwierdzone przez właściciela jako zadowalające (2026-12-25); nowe funkcje (skan LAN, adres zapasowy, relay WOL) wymagają ręcznego sprawdzenia na Windows x64 i Surface Go 2 150% przed RTM.
+- Windows/Surface: faza RC (`RC · Build 261230008`) przygotowana 2026-12-30; wyniki wcześniejszych testów Windows i Surface Go 2 potwierdzone przez właściciela jako zadowalające (2026-12-25), a weryfikacja natywna pakietu RC pozostaje do potwierdzenia przed RTM.
 
 ## 14. Known issues, assumptions and open decisions
 

@@ -8,7 +8,7 @@ Aplikacja jest gotowa do tego etapu. Najpierw użyj komputera w tej samej sieci 
 
 - Windows: `.\tools\Build-Local.ps1 -NoSync` tworzy `artifacts\build-<BuildID>\Wakebyte.exe` (Debug, Windows x64, framework-dependent, podpis lokalny jeśli jest certyfikat).
 - Linux/cross: `./tools/build.sh` tworzy `artifacts/build-<BuildID>/Wakebyte.exe` (bez podpisu i bez smoke testu Windows).
-- Build ID `YYMMDDNNN` jest w `build-state.json`, `START.txt` i w UI (`Beta · Build <ID>`). Folder framework-dependent jest płaski: `Wakebyte.exe`, `Wakebyte.dll`, pliki `.deps.json`/`.runtimeconfig.json` i zależności leżą obok siebie, a tłumaczenia w `Lang` i licencje w `LICENSES`; nie ma folderu `lib`.
+- Build ID `YYMMDDNNN` jest w `build-state.json`, `START.txt` i w UI (`RC · Build <ID>`). Folder framework-dependent jest płaski: `Wakebyte.exe`, `Wakebyte.dll`, pliki `.deps.json`/`.runtimeconfig.json` i zależności leżą obok siebie, a tłumaczenia w `Lang` i licencje w `LICENSES`; nie ma folderu `lib`.
 - RTM tylko na wyraźne zamówienie: `.\tools\Build-RTM.ps1 -NoSync` → `artifacts\RTM-<wersja>\`. Nie używaj starego folderu `Releases\`.
 
 ## 1. Dodanie urządzenia i zapis
@@ -96,7 +96,7 @@ Hasła trafiają wyłącznie do Windows Credential Manager; nie zapisuj ich w pl
 4. Otwórz dodawanie komputera, skaner, stronę ustawień i logowanie SSH. Przewijaj palcem; przyciski zapisu/anulowania powinny pozostać dostępne. Sprawdź również z otwartą klawiaturą ekranową. Wywołaj operację i sprawdź czytelność pływającego powiadomienia oraz przycisku anulowania/zamknięcia.
 5. Otwórz Ustawienia z sidebara (strona w głównym oknie, bez nowego okna), przełącz Ciemny / Jasny / System i zapisz. W trybie System zmień motyw Windows przy otwartej aplikacji. Sprawdź też Dziennik działań jako stronę w głównym oknie.
 6. Przełącz Polski / English / System w Ustawieniach, zamknij aplikację i sprawdź zachowanie ustawień po ponownym uruchomieniu.
-7. Sprawdź `Beta · Build <ID>` w panelu bocznym i Ustawieniach. Przy zgłoszeniu problemu podaj Build ID, numer Windows, rozdzielczość, skalę i orientację ekranu.
+7. Sprawdź `RC · Build <ID>` w panelu bocznym i Ustawieniach. Przy zgłoszeniu problemu podaj Build ID, numer Windows, rozdzielczość, skalę i orientację ekranu.
 
 Automatyczne testy potwierdzają zdarzenia dotyku i układ w małych rozmiarach logicznych. Reakcję rzeczywistego sterownika dotykowego Surface, pióra i klawiatury ekranowej trzeba potwierdzić na urządzeniu.
 

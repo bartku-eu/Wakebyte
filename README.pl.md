@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261229009</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
+  Status: <strong>RC</strong> · Build <strong>261230008</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
 </p>
 
 <p align="center">
@@ -49,8 +49,8 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 | UI | Avalonia UI 12.1.4, własne kontrolki |
 | SSH | SSH.NET 2026.0.0 |
 | Platforma | Windows 11 x64 (desktop + Surface Go 2 przy 150%); Linux odłożony |
-| Testy | Testy konsolowe C# + lokalny fixture Paramiko/SSH; 77/77 automatycznych testów loopback/headless; zaakceptowane przez właściciela wyniki Windows/Surface (2026-12-25) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `Beta · Build 261229009` |
+| Testy | Testy konsolowe C# + lokalny fixture Paramiko/SSH; 78/78 automatycznych testów loopback/headless; zaakceptowane przez właściciela wyniki Windows/Surface (2026-12-25) |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230008` |
 
 ## Budowanie i testy
 
@@ -60,7 +60,7 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 .\tools\Test-Local.ps1
 ```
 
-`Build-Local.ps1` przydziela Build ID, uruchamia testy, buduje płaski folder Windows x64 Debug framework-dependent (EXE, DLL, `.deps.json`, `.runtimeconfig.json` i zależności obok EXE; zostają `Lang/` i `LICENSES/`), podpisuje EXE i DLL w katalogu głównym lokalnym certyfikatem (jeśli jest dostępny), sprawdza start i zapisuje folder w `artifacts/build-<BuildID>/` z rotacją trzech najnowszych buildów. Wymagany .NET Runtime 10 x64. Na Linuksie `tools/build.sh` przygotowuje ten sam folder bez podpisu i smoke testu Windows. Skrypty `-NoSync` / `-SkipSigning` pozwalają pominąć synchronizację GitHub lub podpisywanie.
+`Build-Local.ps1` przydziela Build ID, uruchamia testy, buduje płaski folder Windows x64 Debug framework-dependent (EXE, DLL, `.deps.json`, `.runtimeconfig.json` i zależności obok EXE; zostają `Lang/` i `LICENSES/`), podpisuje EXE i DLL w katalogu głównym lokalnym certyfikatem (jeśli jest dostępny), sprawdza start i zapisuje folder w `artifacts/build-<BuildID>/` z rotacją trzech najnowszych buildów. Wymagany .NET Runtime 10 x64. Na Linuksie `tools/build.sh` przygotowuje ten sam folder bez podpisu i smoke testu Windows. Skrypty `-NoSync` / `-SkipSigning` pozwalają pominąć synchronizację GitHub lub podpisywanie. Paczki RC: `tools/Build-RC.ps1` (Windows, podpis i smoke test) lub `tools/build-rc.sh` (Linux cross-publish, bez podpisu) tworzą oba warianty Windows x64 w `Releases/Wakebyte-RC-<BuildID>/` z sumami SHA-256.
 
 ## Ograniczenia
 

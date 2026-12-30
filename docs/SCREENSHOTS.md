@@ -2,7 +2,7 @@
 
 Zrzuty przedstawiają rzeczywiste widoki aplikacji wyrenderowane przez Avalonię w trybie headless z użyciem Skia. Dane są demonstracyjne: żadna konfiguracja, dziennik ani poświadczenia użytkownika nie są odczytywane. Zrzuty nie zawierają prawdziwych adresów ani sekretów.
 
-Wszystkie obrazy powstały przy skali 100% i bez dekoracji menedżera okien — widoczna jest własna belka Wakebyte. Kolory i układ odpowiadają motywowi ciemnemu lub jasnemu wybranemu w Ustawieniach. W panelu i w Ustawieniach widać `Beta · Build <BuildID>` (`YYMMDDNNN` z `build-state.json`). Na stronie komputerów nie ma statycznego zielonego banera — jest tam pole wyszukiwania.
+Wszystkie obrazy powstały przy skali 100% i bez kompozycji DWM — widoczna jest własna belka Wakebyte, a okna są prostokątne (natywne zaokrąglone rogi i cień rysuje DWM na Windows 11). Kolory i układ odpowiadają motywowi ciemnemu lub jasnemu wybranemu w Ustawieniach. W panelu i w Ustawieniach widać `RC · Build <BuildID>` (`YYMMDDNNN` z `build-state.json`). Na stronie komputerów nie ma statycznego zielonego banera — jest tam pole wyszukiwania.
 
 ## Okno główne
 

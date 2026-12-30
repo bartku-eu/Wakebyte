@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$BuildId, [string]$Version = 'Beta')
+param([Parameter(Mandatory)][string]$BuildId, [string]$Version = 'RC')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $projectRoot

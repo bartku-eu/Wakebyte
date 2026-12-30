@@ -3,7 +3,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIGURATION="${1:-Debug}"
-PHASE="${2:-Beta}"
+PHASE="${2:-RC}"
 BUILD_ID="$(python3 "$ROOT/tools/allocate_build_id.py" --phase "$PHASE")" || exit $?
 
 LOG_DIR="/tmp/opencode/wakebyte-build-logs"

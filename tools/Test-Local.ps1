@@ -3,7 +3,7 @@ param(
     [switch]$SkipSigning,
     [switch]$FeaturesOnly,
     [string]$BuildId = '',
-    [string]$Phase = 'Beta'
+    [string]$Phase = 'RC'
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
