@@ -24,3 +24,7 @@
 - Czy i kiedy zaplanować Linux po RTM.
 - Czy certyfikat podpisu ma być zaufany na komputerach docelowych, czy służy tylko testom.
 - Czy źródłowy target wersji `1.0.0` ma pozostać dla pierwszego RTM (bieżące założenie), czy wymaga innej decyzji.
+
+## RC release
+
+- Opublikowano GitHub Release `rc-261230013` z paczkami ZIP Framework-Dependent i Self-Contained dla Windows x64; repozytorium jest publiczne.

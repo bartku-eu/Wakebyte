@@ -41,6 +41,15 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 - **Import/eksport konfiguracji:** JSON `wakebyte.devices` v1 bez haseł, kluczy i known-hosts; scalanie po stabilnym `Id`, podsumowanie zmian i pomijanie duplikatów; limit 10 MB / 2000 urządzeń.
 - **Interfejs:** motyw ciemny/jasny/systemowy, języki PL/EN/system (dodatkowe pliki tłumaczeń JSON), siatka kafelków, wąski pasek nawigacji, powiadomienia, dziennik działań, obsługa rysika i dotyku.
 
+## Wydania
+
+Aktualne paczki RC dla Windows 11 x64 są publikowane w GitHub Releases:
+
+- [Wakebyte RC · Build 261230013](https://github.com/bartku-eu/Wakebyte/releases/tag/rc-261230013)
+  - [ZIP Framework-Dependent — wymaga .NET 10 Runtime](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Framework-Dependent-requires-NET-10-Runtime.zip) — mniejsza paczka; wymaga zainstalowanego .NET Runtime 10 x64 (`Microsoft.NETCore.App`).
+  - [ZIP Self-Contained — zawiera .NET 10](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Self-Contained-includes-NET-10.zip) — większa paczka; zawiera środowisko .NET 10 i nie wymaga osobnej instalacji runtime.
+- Obie paczki zawierają `Lang/`, `LICENSES/`, `START.txt` oraz `SHA256SUMS.txt`. Te budowy RC są cross-published i niepodpisane, więc Windows SmartScreen może wyświetlić ostrzeżenie przy pierwszym uruchomieniu.
+
 ## Technologia
 
 | Obszar | Szczegóły |

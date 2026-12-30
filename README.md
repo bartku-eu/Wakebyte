@@ -41,6 +41,15 @@ More views and the English UI: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Scree
 - **Configuration import/export:** `wakebyte.devices` JSON v1 without passwords, keys or known-hosts; merge by stable `Id`, change summary and duplicate skipping; 10 MB / 2000-device limit.
 - **Interface:** light/dark/system theme, PL/EN/system languages (extra JSON language files), tile grid, narrow navigation rail, toasts, activity log, pen and touch support.
 
+## Releases
+
+Current Windows 11 x64 RC packages are published on GitHub Releases:
+
+- [Wakebyte RC · Build 261230013](https://github.com/bartku-eu/Wakebyte/releases/tag/rc-261230013)
+  - [Framework-Dependent ZIP — requires .NET 10 Runtime](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Framework-Dependent-requires-NET-10-Runtime.zip) — small package; requires .NET Runtime 10 x64 (`Microsoft.NETCore.App`) installed separately.
+  - [Self-Contained ZIP — includes .NET 10](https://github.com/bartku-eu/Wakebyte/releases/download/rc-261230013/Wakebyte-RC-261230013-Windows-x64-Self-Contained-includes-NET-10.zip) — larger package; includes the .NET 10 runtime and needs no separate runtime installation.
+- Both packages include `Lang/`, `LICENSES/`, `START.txt` and `SHA256SUMS.txt`. These cross-published RC builds are unsigned, so Windows SmartScreen may warn on first launch.
+
 ## Tech stack
 
 | Area | Details |
