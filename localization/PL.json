@@ -334,6 +334,21 @@
     "tag_tailscale": "TAILSCALE",
     "sprawdzanie": "Sprawdzanie…",
     "sprawdzanie_statusu": "Sprawdzanie statusu…",
-    "poza_siecia_lan_skonfiguruj_serwer_posredni": "Jesteś poza siecią LAN. Skonfiguruj serwer pośredni WOL."
+    "poza_siecia_lan_skonfiguruj_serwer_posredni": "Jesteś poza siecią LAN. Skonfiguruj serwer pośredni WOL.",
+    "deweloper": "Deweloper: BARTKU.EU",
+    "strona_internetowa": "Strona internetowa: bartku.eu",
+    "github": "GitHub: github.bartku.eu",
+    "opis_aplikacji": "Desktopowy klient LAN dla Windows do bezpiecznego budzenia, restartowania i wyłączania komputerów.",
+    "tworca": "Twórca",
+    "wersja": "Wersja",
+    "build_label": "Build",
+    "strona_link": "Strona internetowa",
+    "github_link": "GitHub",
+    "facebook": "Facebook",
+    "x_serwis": "X",
+    "wkrotce": "wkrótce",
+    "otworz_strone_bartku": "Otwórz stronę bartku.eu w przeglądarce",
+    "otworz_github_bartku": "Otwórz github.bartku.eu w przeglądarce",
+    "runtime_info": "Runtime: {0}"
   }
 }

@@ -334,6 +334,21 @@
     "tag_tailscale": "TAILSCALE",
     "sprawdzanie": "Checking…",
     "sprawdzanie_statusu": "Checking status…",
-    "poza_siecia_lan_skonfiguruj_serwer_posredni": "You are outside the LAN. Configure a WOL relay server."
+    "poza_siecia_lan_skonfiguruj_serwer_posredni": "You are outside the LAN. Configure a WOL relay server.",
+    "deweloper": "Developer: BARTKU.EU",
+    "strona_internetowa": "Website: bartku.eu",
+    "github": "GitHub: github.bartku.eu",
+    "opis_aplikacji": "A Windows desktop LAN client for safe wake, restart and power-off management.",
+    "tworca": "Creator",
+    "wersja": "Version",
+    "build_label": "Build",
+    "strona_link": "Website",
+    "github_link": "GitHub",
+    "facebook": "Facebook",
+    "x_serwis": "X",
+    "wkrotce": "Coming soon",
+    "otworz_strone_bartku": "Open bartku.eu in your browser",
+    "otworz_github_bartku": "Open github.bartku.eu in your browser",
+    "runtime_info": "Runtime: {0}"
   }
 }

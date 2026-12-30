@@ -89,3 +89,18 @@ Dodano identyczne klucze w `localization/PL.json` i `localization/EN_US.json`, b
 - `polecenia_ssh_musza_byc_w_jednej_linii_do_1024_znakow` — walidacja pól poleceń wyłączenia/restartu.
 
 Uwaga: starsze klucze związane z dawnymi trybami sudo, własnymi komendami i zaszyfrowanym hasłem pozostają w plikach dla kompatybilności odczytu starszych wpisów dziennika, nawet jeśli bieżący interfejs ich nie używa.
+
+## Nowe klucze: sekcja O aplikacji — developer, strona i GitHub (RC, 2026-12-30)
+
+- `deweloper` — „Deweloper: BARTKU.EU” / „Developer: BARTKU.EU”.
+- `strona_internetowa` — „Strona internetowa: bartku.eu” / „Website: bartku.eu”.
+- `github` — „GitHub: github.bartku.eu” (identyczne PL/EN).
+- Stary klucz `kod_zrodlowy_i_testowe_buildy_github_com_bartku-eu_wakebyte` pozostaje w plikach dla kompatybilności odczytu, ale nie jest już wyświetlany w sekcji O aplikacji.
+
+## Nowe klucze: panel O aplikacji (Design §5.7, 2026-12-30)
+
+- `opis_aplikacji` — krótki opis aplikacji w lewej części panelu.
+- `tworca`, `wersja`, `build_label` — nagłówki pól i sekcji (`Twórca`/`Creator`, `Wersja`/`Version`, `Build`).
+- `strona_link`, `github_link`, `facebook`, `x_serwis`, `wkrotce` — etykiety linków i nieaktywnych slotów social mediów.
+- `otworz_strone_bartku`, `otworz_github_bartku` — tooltipy i nazwy dostępności aktywnych linków.
+- `runtime_info` — przyciszona informacja techniczna pod panelem (`Runtime: {0}`).

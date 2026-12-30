@@ -121,3 +121,18 @@ Nagłówek kafelka: nazwa i statusy są grupą po prawej stronie ikony, bez nak�
   - `Wakebyte-RC-261230008-win-x64-self-contained/` — pojedynczy `Wakebyte.exe` z osadzonym .NET 10, `Lang/`, `LICENSES/` (w tym notice'y .NET), `START.txt`, `SHA256SUMS.txt`.
 - Paczkę zbudowano na hoście Linux przez `tools/build-rc.sh` (cross-publish). Jest **niepodpisana** i **nie wykonano na niej smoke testu Windows**; natywna weryfikacja Windows 11 / Surface Go 2 150% oraz podpis lokalny wymagają uruchomienia `tools/Build-RC.ps1` na Windows lub testu tej paczki przez właściciela.
 - Zaktualizowano README/README.pl, Project.md, docs/handoff/*, docs/SCREENSHOTS.md i zrzuty (widoczny `RC · Build 261230008`). Dodano skrypty `tools/Build-RC.ps1` i `tools/build-rc.sh`; domyślna faza w skryptach i projekcie to `RC`.
+
+## 2026-12-30 — sekcja O aplikacji: BARTKU.EU, bartku.eu, github.bartku.eu (RC · Build 261230009)
+
+- **78/78 checks passed** (Debug, Linux headless/Skia + fixture loopback; brak realnych operacji power off/reboot). Kompilacja i testy użyły domyślnej fazy RC i Build ID `261230009`.
+- Zaktualizowano sekcję O aplikacji w stronie Ustawienia oraz w osobnym oknie ustawień: `Developer: BARTKU.EU` / `Deweloper: BARTKU.EU`, strona `bartku.eu`, GitHub `github.bartku.eu`; nazwa „BARTKU DEV STUDIO” nie występuje. Inne social media pozostały nieaktywnymi placeholderami/nie są wyświetlane.
+- Dodano klucze `deweloper`, `strona_internetowa`, `github` w PL/EN_US i opis w `docs/TRANSLATIONS.md`; zaktualizowano testy, `Project.md`, README i zrzuty.
+- Nowa paczka RC: `Releases/Wakebyte-RC-261230009/` (framework-dependent + self-contained, SHA-256), zbudowana przez `tools/build-rc.sh`; poprzednia `261230008` pozostała bez zmian. Paczka jest niepodpisana (cross-publish Linux); smoke test Windows i podpis pozostają do wykonania na Windows.
+
+## 2026-12-30 — panel O aplikacji wg Design §5.7 (RC · Build 261230013)
+
+- **78/78 checks passed** (Debug, Linux headless/Skia + fixture loopback; brak realnych operacji power off/reboot).
+- Dodano współdzielony `src/Wakebyte/AboutPanel.axaml(.cs)` używany w stronie Ustawienia (`MainWindow`) i w `SettingsWindow`: dwupanelowa karta 4 DIP z separatorem 1 DIP, poniżej 560 DIP układ pionowy z separatorem poziomym i paddingiem 16 DIP.
+- Lewa część: logo 56/48 DIP, Wakebyte, opis, osobne pola Wersja (BuildInfo.VersionDisplay) i Build (BuildInfo.BuildId). Prawa: Twórca BARTKU.EU, klikalne linki https://bartku.eu i https://github.bartku.eu z ikoną, tooltipem i nazwą dostępności, nieaktywne Facebook/X z „wkrótce”/„Coming soon”, copyright. Runtime/język jako przyciszone informacje techniczne pod panelem.
+- Dodano teksty PL/EN i opis w `docs/TRANSLATIONS.md`; zaktualizowano testy obu miejsc, responsywność, `Project.md`, `docs/SCREENSHOTS.md`, świeże zrzuty `docs/Screenshots/about-dark-pl.png` i `about-light-pl.png` oraz mockupy w `docs/mockups/`.
+- Zgodnie z zakresem zadania nie tworzono nowej paczki w `Releases/`; istniejące wcześniejsze foldery `261230008` i `261230009` pozostały nietknięte.

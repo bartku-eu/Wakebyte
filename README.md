@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230008</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%)
+  Status: <strong>RC</strong> · Build <strong>261230013</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%)
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ More views and the English UI: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Scree
 | SSH | SSH.NET 2026.0.0 |
 | Platform | Windows 11 x64 (desktop + Surface Go 2 at 150%); Linux deferred |
 | Tests | C# console checks + local Paramiko/SSH fixture; 78/78 automated loopback/headless checks; owner accepted Windows/Surface results (2026-12-25) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230008` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230013` |
 
 ## Build and tests
 
@@ -74,4 +74,4 @@ More views and the English UI: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Scree
 
 MIT — see [LICENSE](LICENSE).
 
-© 2026 Bartosz Kuźduba · [github.com/bartku-eu](https://github.com/bartku-eu)
+© 2026 BARTKU.EU · [bartku.eu](https://bartku.eu) · [github.bartku.eu](https://github.bartku.eu)

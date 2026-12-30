@@ -58,7 +58,11 @@ Dziennik działań i Ustawienia nie otwierają już osobnych okien — są stron
 |---|---|
 | ![Dziennik działań w głównym oknie](Screenshots/activity-dark-pl.png) | ![Ustawienia w głównym oknie](Screenshots/settings-dark-pl.png) |
 
-Dziennik pokazuje przewijalną listę wpisów (data, urządzenie, akcja, wynik) i odświeża się po nowych operacjach. W Ustawieniach motyw, język i globalny „Domyślny szablon polecenia relay WOL” zapisuje się przyciskiem „Zapisz”; sekcja O aplikacji pokazuje fazę, Build ID, runtime i źródła. Dodatkowe pliki tłumaczeń w `Lang` są wykrywane po ponownym otwarciu ustawień; szczegóły opisuje [TRANSLATIONS.md](TRANSLATIONS.md).
+Dziennik pokazuje przewijalną listę wpisów (data, urządzenie, akcja, wynik) i odświeża się po nowych operacjach. W Ustawieniach motyw, język i globalny „Domyślny szablon polecenia relay WOL” zapisuje się przyciskiem „Zapisz”. Sekcja O aplikacji używa wspólnego panelu `AboutPanel`: po lewej logo, nazwa, opis oraz osobne pola Wersja i Build, po prawej twórca BARTKU.EU z linkami strona/GitHub oraz nieaktywnymi Facebook/X (`wkrótce`), a pod panelem przyciszone informacje techniczne. Poniżej 560 DIP panel układa się pionowo. Dodatkowe pliki tłumaczeń w `Lang` są wykrywane po ponownym otwarciu ustawień; szczegóły opisuje [TRANSLATIONS.md](TRANSLATIONS.md).
+
+| Panel O aplikacji — ciemny | Panel O aplikacji — jasny |
+|---|---|
+| ![Panel O aplikacji w ciemnym motywie](Screenshots/about-dark-pl.png) | ![Panel O aplikacji w jasnym motywie](Screenshots/about-light-pl.png) |
 
 ### Pływające powiadomienia
 

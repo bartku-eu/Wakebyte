@@ -118,7 +118,7 @@
      <TextBlock Text="{loc:Tr Key=tryb_systemowy_wykrywa_jezyk_systemu_dodatkowe_tlumaczenia_sa_au}" Classes="muted"/>
      <TextBlock Text="{loc:Tr Key=domyslny_szablon_polecenia_relay}"/><TextBox x:Name="SettingsRelayCommandInput" PlaceholderText="{loc:Tr Key=szablon_polecenia_na_serwerze_posrednim}"/>
      <TextBlock Text="{loc:Tr Key=placeholdery_ip_broadcast_port_mac_mozna_uzywac_tylko_tych}" Classes="muted" FontSize="10" TextWrapping="Wrap"/>
-     <Border Classes="panel" Padding="14" Margin="0,8,0,0"><StackPanel Spacing="8"><TextBlock Text="{loc:Tr Key=o_aplikacji}" FontWeight="SemiBold"/><SelectableTextBlock x:Name="InlineVersionInfo" TextWrapping="Wrap"/><TextBlock x:Name="InlineRuntimeInfo" Classes="muted"/><TextBlock x:Name="InlineLanguageNotice" Classes="muted"/><TextBlock Text="{loc:Tr Key=kod_zrodlowy_i_testowe_buildy_github_com_bartku-eu_wakebyte}" Classes="muted"/></StackPanel></Border>
+     <local:AboutPanel x:Name="InlineAboutPanel" Margin="0,8,0,0"/>
      <TextBlock x:Name="InlineSettingsError" Classes="danger"/>
      <Button x:Name="SaveInlineSettingsButton" HorizontalAlignment="Right" Classes="primary" Content="{loc:Tr Key=zapisz}" Click="SaveInlineSettingsClick"/>
     </StackPanel>

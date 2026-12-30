@@ -21,9 +21,7 @@ public partial class SettingsWindow : Window
         ThemeInput.ItemsSource = themes; ThemeInput.SelectedItem = themes.First(x => x.Code == service.Settings.Theme);
         var languages = new[] { new SettingChoice("System", L.T("system_automatycznie")) }.Concat(Localizer.Current.Languages.Select(x => new SettingChoice(x.Code, x.Name))).ToArray();
         LanguageInput.ItemsSource = languages; LanguageInput.SelectedItem = languages.FirstOrDefault(x => x.Code == service.Settings.Language) ?? languages[0];
-        VersionInfo.Text = BuildInfo.Display;
-        RuntimeInfo.Text = BuildInfo.Runtime;
-        LanguageNotice.Text = Localizer.Current.LoadErrors.Count == 0 ? "" : L.T("nie_udalo_sie_odczytac_czesci_plikow_jezykowych_sprawdz_ich_form");
+        AboutPanel.SetTechnicalInfo(BuildInfo.Runtime, Localizer.Current.LoadErrors.Count == 0 ? "" : L.T("nie_udalo_sie_odczytac_czesci_plikow_jezykowych_sprawdz_ich_form"));
     }
     private void CancelClick(object? sender, RoutedEventArgs e) => Close(false);
     private async void SaveClick(object? sender, RoutedEventArgs e)

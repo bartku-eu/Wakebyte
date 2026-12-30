@@ -171,9 +171,7 @@ public partial class MainWindow : Window
     private void RefreshSettingsPage()
     {
         if (SettingsThemeInput is null || SettingsLanguageInput is null) return;
-        InlineVersionInfo.Text = BuildInfo.Display;
-        InlineRuntimeInfo.Text = BuildInfo.Runtime;
-        InlineLanguageNotice.Text = Localizer.Current.LoadErrors.Count == 0 ? "" : L.T("nie_udalo_sie_odczytac_czesci_plikow_jezykowych_sprawdz_ich_form");
+        InlineAboutPanel.SetTechnicalInfo(BuildInfo.Runtime, Localizer.Current.LoadErrors.Count == 0 ? "" : L.T("nie_udalo_sie_odczytac_czesci_plikow_jezykowych_sprawdz_ich_form"));
         if (settings is null) return;
         var themes = new[] { new SettingChoice("System", L.T("system_automatycznie")), new SettingChoice("Dark", L.T("ciemny")), new SettingChoice("Light", L.T("jasny")) };
         SettingsThemeInput.ItemsSource = themes;

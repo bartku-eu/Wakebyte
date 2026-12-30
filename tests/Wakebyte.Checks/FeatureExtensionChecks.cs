@@ -584,8 +584,11 @@ Interface: 192.168.1.20 --- 0x7
             settings.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await Task.Delay(40);
             assert(main.OwnedWindows.Count == 0 && !mainScroll.IsVisible && !activityScroll.IsVisible && settingsScroll.IsVisible, "settings did not open inline");
             assert(settings.Classes.Contains("selected") && main.FindControl<TextBlock>("PageTitleText")!.Text == L.T("ustawienia") && !main.FindControl<WrapPanel>("HeaderActions")!.IsVisible, "settings page chrome mismatch");
-            var version = main.FindControl<SelectableTextBlock>("InlineVersionInfo")!;
-            assert(version.Text!.Contains(BuildInfo.BuildId) && version.Text.Contains(BuildInfo.Phase), "inline build info absent");
+            var inlineAbout = main.FindControl<AboutPanel>("InlineAboutPanel")!;
+            assert(inlineAbout.FindControl<SelectableTextBlock>("VersionValue")!.Text == BuildInfo.VersionDisplay && inlineAbout.FindControl<SelectableTextBlock>("BuildValue")!.Text == BuildInfo.BuildId, "inline version/build fields wrong");
+            assert(inlineAbout.FindControl<Button>("WebsiteLink")!.Tag as string == "https://bartku.eu" && inlineAbout.FindControl<Button>("GithubLink")!.Tag as string == "https://github.bartku.eu", "inline about links wrong");
+            var inlineGrid = inlineAbout.FindControl<Grid>("PanelGrid")!; var inlineSep = inlineAbout.FindControl<Border>("Separator")!;
+            assert(inlineAbout.Bounds.Width >= 560 && inlineGrid.RowDefinitions!.Count == 1 && inlineGrid.ColumnDefinitions!.Count == 3 && inlineSep.Width == 1 && double.IsNaN(inlineSep.Height), $"inline about is not wide two-pane: width={inlineAbout.Bounds.Width}");
             var theme = main.FindControl<ComboBox>("SettingsThemeInput")!; var lang = main.FindControl<ComboBox>("SettingsLanguageInput")!;
             var relayInput = main.FindControl<TextBox>("SettingsRelayCommandInput")!;
             assert(relayInput.Text == DeviceValidation.DefaultRelayCommand, "default relay template absent from settings");

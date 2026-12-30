@@ -84,9 +84,10 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - Wąskie okno: akcje nagłówka przechodzą do kolejnego wiersza, zawartość się przewija, a marka w belce pozostaje widoczna.
 
 ### 5.3 Views and screens
-- `MainWindow`: strona komputerów (pole wyszukiwania na górze, warunkowy panel ostrzeżeń, liczniki-filtry, lista kafelków, nakładka pływających powiadomień), strona dziennika działań i strona ustawień (motyw, język, domyślny szablon relay, O aplikacji z fazą, Build ID, runtime i źródłami), wspólna stopka; brak górnego panelu operacji.
+- `MainWindow`: strona komputerów (pole wyszukiwania na górze, warunkowy panel ostrzeżeń, liczniki-filtry, lista kafelków, nakładka pływających powiadomień), strona dziennika działań i strona ustawień (motyw, język, domyślny szablon relay, wspólny `AboutPanel`), wspólna stopka; brak górnego panelu operacji.
 - `ComputerEditor`: dane podstawowe, `Adres LAN`, `Adres Tailscale (opcjonalnie)`, system, ikona, sekcja Wake-on-LAN z serwerem pośrednim i szablonem polecenia (domyślnie z globalnego szablonu), SSH, zawsze widoczne pola poleceń wyłączenia i restartu, test SSH, przycisk „Usuń zapamiętane dane logowania” w trybie edycji.
 - `ToastStack`/`ToastItem`: pływające powiadomienia z automatycznym zamykaniem, przyciskiem zamknięcia oraz czasem i anulowaniem dla operacji w toku.
+- `AboutPanel`: współdzielony panel O aplikacji używany w stronie Ustawienia i w `SettingsWindow`; dwupanelowa karta 4 DIP z separatorem 1 DIP (poniżej 560 DIP układ pionowy), osobne pola Wersja/Build, aktywnymi linkami bartku.eu/GitHub, nieaktywnymi Facebook/X oraz przyciszonymi informacjami technicznymi pod panelem.
 - `ScanWindow`: wybór interfejsu/systemu, skan/stop, postęp, lista wyników z zaznaczeniem i oznaczeniem „Już na liście”.
 - `Dialogs`: potwierdzenia (w tym Tak/Nie przy usuwaniu relay), logowanie SSH i błędy logowania; informacyjne i operacyjne komunikaty są toastami.
 
@@ -126,8 +127,8 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 
 ## 8. About and creator information
 
-- O aplikacji: `BuildInfo.Display` (`RC · Build <ID>`), `BuildInfo.Runtime`, informacja o źródłach GitHub.
-- Creator/social/support: brak wymyślonych URL-i; pozostają nieaktywnymi placeholderami do czasu dostarczenia prawdziwych danych.
+- O aplikacji: wspólny `AboutPanel` w Ustawieniach i `SettingsWindow`; karta 4 DIP z separatorem 1 DIP (pionowo poniżej 560 DIP), logo/nazwa/opis, osobne pola Wersja (`BuildInfo.VersionDisplay`) i Build (`BuildInfo.BuildId`), twórca `BARTKU.EU`, aktywne linki `https://bartku.eu` i `https://github.bartku.eu` z ikoną/tooltipem/nazwą dostępności, nieaktywne Facebook/X (`wkrótce`/`Coming soon`), copyright `© {rok} BARTKU.EU`.
+- Creator/social/support: `BARTKU.EU` (bez nazwy „BARTKU DEV STUDIO”); inne social media pozostają nieaktywnymi placeholderami bez wymyślonych URL-i. Informacje techniczne (runtime, język) są przyciszone pod panelem.
 
 ## 9. Technology and architecture
 
@@ -176,7 +177,7 @@ Najważniejsze moduły: `Computer`, `DeviceValidation`, `DataStore`, `NetworkPro
 - Zrzuty ekranu odświeżone i sprawdzone; nowe widoki (ikony nagłówka, kafelki z akcjami i plakietką `LAN`/`TAILSCALE`, wyszukiwanie na górze zamiast zielonego panelu, dziennik i ustawienia w głównym oknie z szablonem relay, edytor z uproszczonym SSH/poleceniami, skaner, okno 420 × 360) bez przycinania.
 - Wszystkie teksty PL/EN zgodne kluczami i placeholderami; nowe klucze opisane w `docs/TRANSLATIONS.md`.
 - Dokumentacja i ścieżki po migracji aktualne; brak odwołań do starych `Tests/`, `scripts/`, `Documentation/`, `Lang/` jako źródła i `docs/handoff/handoff`.
-- Windows/Surface: faza RC (`RC · Build 261230008`) przygotowana 2026-12-30; wyniki wcześniejszych testów Windows i Surface Go 2 potwierdzone przez właściciela jako zadowalające (2026-12-25), a weryfikacja natywna pakietu RC pozostaje do potwierdzenia przed RTM.
+- Windows/Surface: faza RC (`RC · Build 261230013`) przygotowana 2026-12-30; wyniki wcześniejszych testów Windows i Surface Go 2 potwierdzone przez właściciela jako zadowalające (2026-12-25), a weryfikacja natywna pozostaje do potwierdzenia przed RTM.
 
 ## 14. Known issues, assumptions and open decisions
 

@@ -8,6 +8,9 @@ public static class BuildInfo
     public static string InformationalVersion => Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "RC Build 000000000";
     public static string Display => InformationalVersion.Replace(" Build ", " · Build ");
     public static string Phase => InformationalVersion.Split(" Build ")[0];
+    public static string VersionDisplay => InformationalVersion.StartsWith("Version ", StringComparison.Ordinal)
+        ? InformationalVersion.Split(" Build ")[0]["Version ".Length..]
+        : Phase;
     public static string BuildId => InformationalVersion.Split(" Build ").ElementAtOrDefault(1) ?? "000000000";
     public static string Version => InformationalVersion;
     public static string Build => BuildId;

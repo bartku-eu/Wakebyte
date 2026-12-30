@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230008</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
+  Status: <strong>RC</strong> · Build <strong>261230013</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 | SSH | SSH.NET 2026.0.0 |
 | Platforma | Windows 11 x64 (desktop + Surface Go 2 przy 150%); Linux odłożony |
 | Testy | Testy konsolowe C# + lokalny fixture Paramiko/SSH; 78/78 automatycznych testów loopback/headless; zaakceptowane przez właściciela wyniki Windows/Surface (2026-12-25) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230008` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230013` |
 
 ## Budowanie i testy
 
@@ -74,4 +74,4 @@ Więcej widoków i wersja angielska: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 MIT — zobacz [LICENSE](LICENSE).
 
-© 2026 Bartosz Kuźduba · [github.com/bartku-eu](https://github.com/bartku-eu)
+© 2026 BARTKU.EU · [bartku.eu](https://bartku.eu) · [github.bartku.eu](https://github.bartku.eu)

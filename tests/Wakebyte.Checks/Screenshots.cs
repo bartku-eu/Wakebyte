@@ -135,7 +135,23 @@ public static class Screenshots
             settingsMain.ShowPageForPreview("settings");
             await SettleAsync();
             Save(settingsMain, Path.Combine(outputDirectory, "settings-dark-pl.png"));
+            Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+            await SettleAsync();
+            Save(settingsMain, Path.Combine(outputDirectory, "settings-light-pl.png"));
+            var settingsScroll = settingsMain.FindControl<ScrollViewer>("SettingsPageScroll");
+            if (settingsScroll is not null)
+            {
+                Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
+                await SettleAsync();
+                settingsScroll.Offset = new Vector(0, settingsScroll.Extent.Height);
+                await SettleAsync();
+                Save(settingsMain, Path.Combine(outputDirectory, "about-dark-pl.png"));
+                Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+                await SettleAsync();
+                Save(settingsMain, Path.Combine(outputDirectory, "about-light-pl.png"));
+            }
             settingsMain.Close();
+            Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
 
             var toastMain = new MainWindow { Width = 1160, Height = 740 };
             toastMain.Show();

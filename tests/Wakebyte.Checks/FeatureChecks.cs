@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -173,6 +174,17 @@ internal static class FeatureChecks
         await check("Settings selectors, buttons and dropdown popup use 4 DIP application styling", () => session.Dispatch(async () =>
         {
             var settings = new SettingsWindow(new SettingsService(Path.Combine(root, "selector-settings"))); settings.Show(); await Task.Delay(40);
+            var about = settings.FindControl<AboutPanel>("AboutPanel")!;
+            assert(about.FindControl<SelectableTextBlock>("VersionValue")!.Text == BuildInfo.VersionDisplay && about.FindControl<SelectableTextBlock>("BuildValue")!.Text == BuildInfo.BuildId, "about version/build fields wrong");
+            assert(about.FindControl<SelectableTextBlock>("VersionValue")!.Text != about.FindControl<SelectableTextBlock>("BuildValue")!.Text, "version and build are not separate");
+            assert(about.FindControl<Button>("WebsiteLink")!.Tag as string == "https://bartku.eu" && about.FindControl<Button>("GithubLink")!.Tag as string == "https://github.bartku.eu", "about active links wrong");
+            assert(about.FindControl<Button>("WebsiteLink")!.IsEnabled && about.FindControl<Button>("GithubLink")!.IsEnabled && !about.FindControl<Button>("FacebookLink")!.IsEnabled && !about.FindControl<Button>("XLink")!.IsEnabled, "about link enabled states wrong");
+            assert(about.FindControl<TextBlock>("CopyrightText")!.Text == $"© {DateTime.Now.Year} BARTKU.EU" && about.FindControl<TextBlock>("RuntimeInfo")!.IsVisible, "about copyright/technical info missing");
+            var web = about.FindControl<Button>("WebsiteLink")!; var gh = about.FindControl<Button>("GithubLink")!; var fb = about.FindControl<Button>("FacebookLink")!; var x = about.FindControl<Button>("XLink")!;
+            assert(ToolTip.GetTip(web)?.ToString() == L.T("otworz_strone_bartku") && AutomationProperties.GetName(web) == L.T("otworz_strone_bartku") && ToolTip.GetTip(gh)?.ToString() == L.T("otworz_github_bartku") && AutomationProperties.GetName(gh) == L.T("otworz_github_bartku"), "about link tooltip/accessibility missing");
+            assert(!fb.IsEnabled && !x.IsEnabled && fb.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == L.T("wkrotce")) && x.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == L.T("wkrotce")), "about inactive social slots wrong");
+            var compactGrid = about.FindControl<Grid>("PanelGrid")!; var compactSep = about.FindControl<Border>("Separator")!;
+            assert(compactGrid.RowDefinitions!.Count == 3 && compactGrid.ColumnDefinitions!.Count == 1 && compactSep.Height == 1 && double.IsNaN(compactSep.Width), "about compact layout not stacked");
             var saveSettings = settings.FindControl<Button>("SaveSettingsButton")!;
             assert(saveSettings.CornerRadius == new CornerRadius(4), "button corners are not 4 DIP");
             foreach (var name in new[] { "ThemeInput", "LanguageInput" })
@@ -344,7 +356,8 @@ internal static class FeatureChecks
             settings.Show(owner); await Task.Delay(30);
             var save = settings.FindControl<Button>("SaveSettingsButton")!; var point = save.TranslatePoint(new Point(), settings)!.Value;
             assert(point.X >= 0 && point.X + save.Bounds.Width <= settings.Bounds.Width && point.Y + save.Bounds.Height <= settings.Bounds.Height, "settings Save clipped");
-            assert(settings.FindControl<SelectableTextBlock>("VersionInfo")!.Text!.Contains(BuildInfo.BuildId) && settings.FindControl<SelectableTextBlock>("VersionInfo")!.Text!.Contains(BuildInfo.Phase), "build info absent"); settings.Close();
+            var smallAbout = settings.FindControl<AboutPanel>("AboutPanel")!;
+            assert(smallAbout.FindControl<SelectableTextBlock>("VersionValue")!.Text == BuildInfo.VersionDisplay && smallAbout.FindControl<SelectableTextBlock>("BuildValue")!.Text == BuildInfo.BuildId, "build info absent"); settings.Close();
             var info = Dialogs.Info(owner, "Test", string.Join("\n", Enumerable.Repeat("A long activity log entry", 100)));
             var dialog = owner.OwnedWindows.Single(); dialog.Width = 360; dialog.Height = 340; await Task.Delay(30);
             var scroll = dialog.GetVisualDescendants().OfType<ScrollViewer>().First();
